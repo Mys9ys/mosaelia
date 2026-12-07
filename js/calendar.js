@@ -38,17 +38,15 @@ export function mondayIndex(y, m, d) {
     return (w + 6) % 7;
 }
 
-export const OCT_Y = 2026;
-export const OCT_M = 10;
-
 export function octIndexForIso(iso, count = 31) {
     const d = Number(String(iso).slice(-2));
     const len = Math.max(1, count);
     return Math.max(0, Math.min(len - 1, d - 1));
 }
 
+/** @deprecated use calendarMonthParts from calendar-levels.js */
 export function octMonthParts() {
-    return { y: OCT_Y, m: OCT_M };
+    return moscowParts();
 }
 
 export function levelIndexForIso(iso, count) {

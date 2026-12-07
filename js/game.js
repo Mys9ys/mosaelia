@@ -1,9 +1,13 @@
 import { APP_VERSION_SHORT } from "./version.js";
 import { COLORS, LEVELS as CAMPAIGN, tilesFor } from "./levels.js?v=59";
 import { FRAMES } from "./frames.js?v=59";
-import { OCT_LEVELS } from "./october.js?v=59";
 import { HW_LEVELS } from "./halloween.js?v=59";
-import { daysInMonth, isoDay, mondayIndex, MONTHS_RU, moscowParts, octIndexForIso, octMonthParts, todayIso } from "./calendar.js?v=59";
+import {
+    calendarDayRecordValid,
+    calendarLevelsForIso,
+    calendarMonthParts
+} from "./calendar-levels.js?v=2";
+import { daysInMonth, isoDay, mondayIndex, MONTHS_RU, moscowParts, octIndexForIso, todayIso } from "./calendar.js?v=60";
 import { createPlatform } from "./platform/index.js";
 import { fetchLeaders, fetchRanks, fetchShopStats, guestId, track } from "./stats.js";
 
@@ -434,18 +438,26 @@ function moscowDateKey() {
     return todayIso();
 }
 
-function dailyLevelIndex() {
-    return octIndexForIso(todayIso(), OCT_LEVELS.length);
+function dailyPack(iso = todayIso()) {
+    return calendarLevelsForIso(iso);
+}
+
+function dailyLevelIndex(iso = todayIso()) {
+    const pack = dailyPack(iso);
+    return octIndexForIso(iso, pack.length);
 }
 
 function currentLevel() {
-    const pack = state.dailyMode ? OCT_LEVELS : LEVELS;
+    const pack = state.dailyMode ? dailyPack(state.calIso || todayIso()) : LEVELS;
     const i = Math.max(0, Math.min(state.levelIndex, pack.length - 1));
     return pack[i];
 }
 
 function calRecord(iso) {
-    return save.calDays?.[iso] || null;
+    const rec = save.calDays?.[iso] || null;
+    if (!rec) return null;
+    if (!calendarDayRecordValid(iso, rec)) return null;
+    return rec;
 }
 
 function calPrevForIso(iso) {
@@ -721,7 +733,7 @@ function renderMenu() {
     const verEl = $("app-version");
     if (verEl) verEl.textContent = APP_VERSION_SHORT;
     const today = todayIso();
-    const daily = OCT_LEVELS[dailyLevelIndex()];
+    const daily = dailyPack()[dailyLevelIndex()];
     const { m, day } = moscowParts();
     const dailyEl = $("daily-meta");
     const dailyBtn = $("daily-btn");
@@ -989,7 +1001,7 @@ function enterPlay(index, { fromHowto = false, daily = false, calIso = "", back 
     const iso = pendingCalIso || (useDaily ? todayIso() : "");
     pendingDaily = false;
     pendingCalIso = "";
-    const idx = iso ? octIndexForIso(iso, OCT_LEVELS.length) : index;
+    const idx = iso ? octIndexForIso(iso, dailyPack(iso).length) : index;
     if (!iso && !isUnlocked(idx)) {
         toast("Этот лист ещё закрыт");
         return;
@@ -1072,7 +1084,7 @@ function topMatch(pile) {
 }
 
 function startLevel(index, { daily = false, calIso = "", back } = {}) {
-    const pack = daily ? OCT_LEVELS : LEVELS;
+    const pack = daily ? dailyPack(calIso || todayIso()) : LEVELS;
     const safe = Math.max(0, Math.min(index, pack.length - 1));
     const level = pack[safe];
     state.levelIndex = safe;
@@ -1755,8 +1767,9 @@ function showPictureRanks(index) {
 }
 
 function showCalRecap(iso, back = "bonus") {
-    const index = octIndexForIso(iso, OCT_LEVELS.length);
-    const level = OCT_LEVELS[index];
+    const pack = dailyPack(iso);
+    const index = octIndexForIso(iso, pack.length);
+    const level = pack[index];
     const rec = calRecord(iso) || {};
     const moves = Number(rec.moves) || 0;
     overlayBack = back;
@@ -1793,9 +1806,11 @@ function showDailyRecap() {
 function renderCalendar() {
     const grid = $("cal-grid");
     if (!grid) return;
-    const { y, m } = octMonthParts();
+    const { y, m } = calendarMonthParts();
     const sheet = $("bonus-sheet");
     if (sheet) sheet.textContent = `${MONTHS_RU[m - 1]} ${y}`;
+    const monthChip = $("bonus-month-chip");
+    if (monthChip) monthChip.textContent = MONTHS_RU[m - 1].slice(0, 3);
     const today = todayIso();
     const startPad = mondayIndex(y, m, 1);
     const count = daysInMonth(y, m);
@@ -1808,7 +1823,8 @@ function renderCalendar() {
     for (let d = 1; d <= count; d++) {
         const iso = isoDay(y, m, d);
         const st = calStatus(iso);
-        const level = OCT_LEVELS[octIndexForIso(iso, OCT_LEVELS.length)];
+        const pack = dailyPack(iso);
+        const level = pack[octIndexForIso(iso, pack.length)];
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `cal-day ${st}`;
@@ -1824,7 +1840,8 @@ function renderCalendar() {
         else if (st === "missed") {
             mark.classList.add("cal-ad-mark");
             mark.innerHTML = '<svg class="ico cal-lock" aria-hidden="true"><use href="#i-lock"/></svg><svg class="ico cal-ad" aria-hidden="true"><use href="#i-ad"/></svg>';
-            btn.setAttribute("aria-label", `${d} октября · открыть за ролик`);
+            const monthName = MONTHS_RU[m - 1].toLowerCase();
+            btn.setAttribute("aria-label", `${d} ${monthName} · открыть за ролик`);
         }
         else {
             mark.classList.add("cal-lock-mark");
@@ -1856,14 +1873,14 @@ async function onCalDayClick(iso) {
         save.calAds[iso] = 1;
         persist();
         toast("Пропущенный день открыт");
-        enterPlay(octIndexForIso(iso, OCT_LEVELS.length), { daily: true, calIso: iso, back: "bonus" });
+        enterPlay(octIndexForIso(iso, dailyPack(iso).length), { daily: true, calIso: iso, back: "bonus" });
         return;
     }
     if (st === "done") {
         showCalRecap(iso);
         return;
     }
-    enterPlay(octIndexForIso(iso, OCT_LEVELS.length), { daily: true, calIso: iso, back: "bonus" });
+    enterPlay(octIndexForIso(iso, dailyPack(iso).length), { daily: true, calIso: iso, back: "bonus" });
 }
 
 async function checkWin() {
