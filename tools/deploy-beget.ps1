@@ -37,6 +37,7 @@ $relFiles = @(
     "js/calendar-levels.js",
     "js/october.js",
     "js/december.js",
+    "js/november.js",
     "js/january.js",
     "js/halloween.js",
     "js/stats.js",

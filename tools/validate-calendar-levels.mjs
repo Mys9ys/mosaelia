@@ -12,15 +12,20 @@ async function load(name) {
 
 try {
     const { DEC_LEVELS } = await load("december.js");
+    const { NOV_LEVELS } = await load("november.js");
     const { JAN_LEVELS } = await load("january.js");
-    const { calendarLevelsForIso } = await load("calendar-levels.js");
-    console.log("dec", DEC_LEVELS.length, "jan", JAN_LEVELS.length);
-    for (const pack of [DEC_LEVELS, JAN_LEVELS]) {
+    const { calendarLevelsForIso, calendarArchiveMonths } = await load("calendar-levels.js");
+    console.log("dec", DEC_LEVELS.length, "nov", NOV_LEVELS.length, "jan", JAN_LEVELS.length);
+    for (const pack of [DEC_LEVELS, NOV_LEVELS, JAN_LEVELS]) {
         for (const lv of pack) {
             if (!lv.pieces?.length) throw new Error(`empty pieces ${lv.id}`);
         }
     }
     console.log("calendar dec sample", calendarLevelsForIso("2026-12-07")[6]?.id);
+    console.log("archive months", calendarArchiveMonths().length);
+    if (calendarLevelsForIso("2026-11-15")[14]?.id !== "nov15") {
+        throw new Error("nov mapping failed");
+    }
     console.log("ok");
 } catch (err) {
     console.error("FAIL", err);

@@ -3,10 +3,11 @@ import { COLORS, LEVELS as CAMPAIGN, tilesFor } from "./levels.js?v=59";
 import { FRAMES } from "./frames.js?v=59";
 import { HW_LEVELS } from "./halloween.js?v=59";
 import {
+    calendarArchiveMonths,
     calendarDayRecordValid,
     calendarLevelsForIso,
     calendarMonthParts
-} from "./calendar-levels.js?v=3";
+} from "./calendar-levels.js?v=4";
 import { daysInMonth, isoDay, mondayIndex, MONTHS_RU, moscowParts, octIndexForIso, todayIso } from "./calendar.js?v=60";
 import { createPlatform } from "./platform/index.js";
 import { fetchLeaders, fetchRanks, fetchShopStats, guestId, track } from "./stats.js";
@@ -243,7 +244,9 @@ const state = {
     leaderUseItem: "shuffles",
     leaderPeriod: "week",
     leaderPage: 1,
-    shopStats: null
+    shopStats: null,
+    calViewY: 0,
+    calViewM: 0
 };
 
 function persist() {
@@ -706,7 +709,12 @@ function showScreen(name) {
         $("news")?.classList.remove("show");
     }
     if (name === "gallery") renderGallery();
-    if (name === "bonus") renderCalendar();
+    if (name === "bonus") {
+        const cur = calendarMonthParts();
+        state.calViewY = cur.y;
+        state.calViewM = cur.m;
+        renderCalendar();
+    }
     if (name === "shop") {
         state.shopStats = null;
         void renderShop();
@@ -1803,14 +1811,37 @@ function showDailyRecap() {
     showCalRecap(todayIso(), "menu");
 }
 
+function renderBonusMonthPager(y, m) {
+    const nav = $("bonus-month-pager");
+    if (!nav) return;
+    const months = calendarArchiveMonths();
+    nav.replaceChildren();
+    for (const part of months) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const on = part.y === y && part.m === m;
+        btn.className = `gallery-page wide${on ? " on" : ""}`;
+        btn.textContent = MONTHS_RU[part.m - 1].slice(0, 3);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        if (on) btn.setAttribute("aria-current", "true");
+        btn.addEventListener("click", () => {
+            state.calViewY = part.y;
+            state.calViewM = part.m;
+            renderCalendar();
+        });
+        nav.appendChild(btn);
+    }
+}
+
 function renderCalendar() {
     const grid = $("cal-grid");
     if (!grid) return;
-    const { y, m } = calendarMonthParts();
+    const cur = calendarMonthParts();
+    const y = state.calViewY || cur.y;
+    const m = state.calViewM || cur.m;
     const sheet = $("bonus-sheet");
     if (sheet) sheet.textContent = `${MONTHS_RU[m - 1]} ${y}`;
-    const monthChip = $("bonus-month-chip");
-    if (monthChip) monthChip.textContent = MONTHS_RU[m - 1].slice(0, 3);
+    renderBonusMonthPager(y, m);
     const today = todayIso();
     const startPad = mondayIndex(y, m, 1);
     const count = daysInMonth(y, m);

@@ -1,19 +1,39 @@
 import { moscowParts } from "./calendar.js?v=61";
 import { OCT_LEVELS } from "./october.js?v=59";
+import { NOV_LEVELS } from "./november.js?v=1";
 import { DEC_LEVELS } from "./december.js?v=2";
 import { JAN_LEVELS } from "./january.js?v=2";
+
+const CALENDAR_START = { y: 2026, m: 10 };
 
 /** Текущий месяц календаря (МСК). */
 export function calendarMonthParts() {
     return moscowParts();
 }
 
+/** Месяцы календаря в архиве: с октября 2026 до текущего (МСК). */
+export function calendarArchiveMonths() {
+    const cur = moscowParts();
+    const out = [];
+    let y = CALENDAR_START.y;
+    let m = CALENDAR_START.m;
+    while (y < cur.y || (y === cur.y && m <= cur.m)) {
+        out.push({ y, m });
+        m += 1;
+        if (m > 12) {
+            m = 1;
+            y += 1;
+        }
+    }
+    return out;
+}
+
 /** Набор картин для года и месяца. */
 export function calendarLevelsFor(y, m) {
     if (m === 12) return DEC_LEVELS;
     if (m === 1) return JAN_LEVELS;
+    if (m === 11) return NOV_LEVELS;
     if (m === 10) return OCT_LEVELS;
-    if (m === 11) return OCT_LEVELS;
     return DEC_LEVELS;
 }
 
@@ -29,6 +49,7 @@ export function calendarLevelsForIso(iso) {
  * key: "YYYY-MM", maxDay: число месяца включительно, prefix: id уровня (dec, jan, …).
  */
 export const LATE_CALENDAR_DAYS = {
+    "2026-11": { maxDay: 30, prefix: "nov" },
     "2026-12": { maxDay: 6, prefix: "dec" }
 };
 

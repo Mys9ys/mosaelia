@@ -80,7 +80,7 @@
                 <p class="menu-daily" id="daily-meta"></p>
                 <button class="secondary" id="howto-btn" type="button">Как играть</button>
                 <button class="secondary" id="gallery-btn" type="button">Галерея</button>
-                <button class="secondary" id="bonus-btn" type="button">Бонусные</button>
+                <button class="secondary" id="bonus-btn" type="button">Календарь</button>
                 <button class="secondary" id="shop-btn" type="button">Магазин</button>
                 <button class="secondary" id="leaders-btn" type="button">Рейтинг</button>
             </div>
@@ -142,11 +142,11 @@
             </nav>
         </section>
 
-        <section class="screen" id="screen-bonus" aria-label="Бонусные картины">
+        <section class="screen" id="screen-bonus" aria-label="Календарь картин">
             <header class="hud">
                 <button class="icon-btn" id="bonus-back" type="button" aria-label="В меню"><svg class="ico"><use href="#i-home"/></svg></button>
                 <div class="titles titles-pill">
-                    <div class="brand">Бонусные</div>
+                    <div class="brand">Календарь</div>
                     <div class="level-name" id="bonus-sheet">Календарь</div>
                 </div>
                 <span class="hud-spacer"></span>
@@ -158,9 +158,7 @@
                 </div>
                 <div class="cal-grid" id="cal-grid"></div>
             </div>
-            <nav class="gallery-pager" aria-label="Месяц">
-                <span class="gallery-page wide on" id="bonus-month-chip" aria-current="date">Дек</span>
-            </nav>
+            <nav class="gallery-pager" id="bonus-month-pager" aria-label="Месяцы"></nav>
         </section>
 
         <section class="screen" id="screen-shop" aria-label="Магазин">
@@ -391,7 +389,7 @@
                     <p class="news-lead">Если давно не заходили — напомним базу.</p>
                     <ul class="news-list">
                         <li><strong>Картина дня.</strong> Каждый день своя мозаика и зачёт по ходам.</li>
-                        <li><strong>Бонусные.</strong> Календарь: сегодня открыто, пропуск — за ролик.</li>
+                        <li><strong>Календарь.</strong> Картины месяца: сегодня открыто, пропуск — за ролик.</li>
                         <li><strong>Рамки.</strong> Косметика за монеты, на силу не влияет.</li>
                         <li><strong>Вторая мастерская.</strong> Ещё 18 картин после первой.</li>
                     </ul>
@@ -502,6 +500,6 @@
             document.head.appendChild(bridge);
         })();
     </script>
-    <script type="module" src="js/game.js?v=87"></script>
+    <script type="module" src="js/game.js?v=88"></script>
 </body>
 </html>
