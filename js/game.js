@@ -3,11 +3,12 @@ import { COLORS, LEVELS as CAMPAIGN, tilesFor } from "./levels.js?v=59";
 import { FRAMES } from "./frames.js?v=59";
 import { HW_LEVELS } from "./halloween.js?v=59";
 import {
-    calendarArchiveMonths,
     calendarDayRecordValid,
     calendarLevelsForIso,
-    calendarMonthParts
-} from "./calendar-levels.js?v=4";
+    calendarMonthParts,
+    calendarMonthsForPager,
+    calendarPagerYears
+} from "./calendar-levels.js?v=5";
 import { daysInMonth, isoDay, mondayIndex, MONTHS_RU, moscowParts, octIndexForIso, todayIso } from "./calendar.js?v=60";
 import { createPlatform } from "./platform/index.js";
 import { fetchLeaders, fetchRanks, fetchShopStats, guestId, track } from "./stats.js";
@@ -1811,17 +1812,64 @@ function showDailyRecap() {
     showCalRecap(todayIso(), "menu");
 }
 
+function renderBonusYearPager(y) {
+    const nav = $("bonus-year-pager");
+    if (!nav) return;
+    const years = calendarPagerYears();
+    nav.replaceChildren();
+    if (!years.length) return;
+    if (years.length === 1) {
+        const label = document.createElement("span");
+        label.className = "cal-year-label";
+        label.textContent = String(years[0]);
+        nav.appendChild(label);
+        return;
+    }
+    for (const year of years) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const on = year === y;
+        btn.className = `gallery-page cal-year-btn${on ? " on" : ""}`;
+        btn.textContent = String(year);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        if (on) btn.setAttribute("aria-current", "true");
+        btn.addEventListener("click", () => {
+            if (year === state.calViewY) return;
+            state.calViewY = year;
+            const months = calendarMonthsForPager(year);
+            const pick = months.find((p) => !p.teaser) || months[0];
+            if (pick) state.calViewM = pick.m;
+            renderCalendar();
+        });
+        nav.appendChild(btn);
+    }
+}
+
 function renderBonusMonthPager(y, m) {
     const nav = $("bonus-month-pager");
     if (!nav) return;
-    const months = calendarArchiveMonths();
+    const months = calendarMonthsForPager(y);
     nav.replaceChildren();
     for (const part of months) {
+        const short = MONTHS_RU[part.m - 1].slice(0, 3);
+        const on = !part.teaser && part.y === y && part.m === m;
+        if (part.teaser) {
+            const chip = document.createElement("span");
+            chip.className = "gallery-page wide soon";
+            chip.textContent = short;
+            chip.setAttribute("aria-disabled", "true");
+            chip.setAttribute(
+                "aria-label",
+                `${MONTHS_RU[part.m - 1]} ${part.y} — с 1 числа`
+            );
+            chip.title = `${MONTHS_RU[part.m - 1]} ${part.y} — с 1 числа`;
+            nav.appendChild(chip);
+            continue;
+        }
         const btn = document.createElement("button");
         btn.type = "button";
-        const on = part.y === y && part.m === m;
         btn.className = `gallery-page wide${on ? " on" : ""}`;
-        btn.textContent = MONTHS_RU[part.m - 1].slice(0, 3);
+        btn.textContent = short;
         btn.setAttribute("aria-pressed", on ? "true" : "false");
         if (on) btn.setAttribute("aria-current", "true");
         btn.addEventListener("click", () => {
@@ -1841,6 +1889,7 @@ function renderCalendar() {
     const m = state.calViewM || cur.m;
     const sheet = $("bonus-sheet");
     if (sheet) sheet.textContent = `${MONTHS_RU[m - 1]} ${y}`;
+    renderBonusYearPager(y);
     renderBonusMonthPager(y, m);
     const today = todayIso();
     const startPad = mondayIndex(y, m, 1);

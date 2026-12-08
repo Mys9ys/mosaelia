@@ -5,6 +5,19 @@ import { DEC_LEVELS } from "./december.js?v=2";
 import { JAN_LEVELS } from "./january.js?v=2";
 
 const CALENDAR_START = { y: 2026, m: 10 };
+/** Последний месяц, для которого уже есть набор картин (для анонса «скоро»). */
+const CALENDAR_PACK_END = { y: 2027, m: 1 };
+
+function monthOrdinal(y, m) {
+    return y * 12 + m;
+}
+
+function monthPacked(y, m) {
+    const t = monthOrdinal(y, m);
+    const start = monthOrdinal(CALENDAR_START.y, CALENDAR_START.m);
+    const end = monthOrdinal(CALENDAR_PACK_END.y, CALENDAR_PACK_END.m);
+    return t >= start && t <= end;
+}
 
 /** Текущий месяц календаря (МСК). */
 export function calendarMonthParts() {
@@ -26,6 +39,39 @@ export function calendarArchiveMonths() {
         }
     }
     return out;
+}
+
+/** Следующий месяц с готовым паком, который ещё не наступил (анонс в пейджере). */
+export function calendarTeaserMonths() {
+    const cur = moscowParts();
+    let y = cur.y;
+    let m = cur.m + 1;
+    if (m > 12) {
+        m = 1;
+        y += 1;
+    }
+    if (!monthPacked(y, m)) return [];
+    if (calendarArchiveMonths().some((p) => p.y === y && p.m === m)) return [];
+    return [{ y, m, teaser: true }];
+}
+
+/** Годы в переключателе календаря (архив + анонс). */
+export function calendarPagerYears() {
+    const keys = new Set();
+    for (const p of calendarArchiveMonths()) keys.add(p.y);
+    for (const p of calendarTeaserMonths()) keys.add(p.y);
+    return [...keys].sort((a, b) => a - b);
+}
+
+/** Месяцы в пейджере для выбранного года (открытые + анонс на полоске текущего года). */
+export function calendarMonthsForPager(viewY) {
+    const archived = calendarArchiveMonths().filter((p) => p.y === viewY);
+    const teasers = calendarTeaserMonths().filter((t) => {
+        if (t.y === viewY) return true;
+        const cur = moscowParts();
+        return viewY === cur.y && t.y === viewY + (cur.m === 12 ? 1 : 0) && t.m === 1;
+    });
+    return [...archived, ...teasers];
 }
 
 /** Набор картин для года и месяца. */

@@ -669,11 +669,46 @@ body {
     min-height: 0;
 }
 
+.cal-pager {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 1;
+    padding: 0 0 10px;
+}
+
+.cal-pager .gallery-pager {
+    padding-bottom: 16px;
+}
+
+.cal-pager-years {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0 2px;
+}
+
+.cal-year-label {
+    font-weight: 800;
+    font-size: 0.92rem;
+    letter-spacing: 0.04em;
+    color: rgba(61, 44, 24, 0.72);
+}
+
+.gallery-page.cal-year-btn {
+    width: auto;
+    min-width: 52px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+}
+
 .gallery-pager {
     display: flex;
     justify-content: center;
     gap: 10px;
-    padding: 6px 0 8px;
+    padding: 6px 0 0;
     flex: 0 0 auto;
     position: relative;
     z-index: 1;
@@ -710,6 +745,29 @@ body {
     height: 40px;
     padding: 0 14px;
     border-radius: 999px;
+}
+
+.gallery-page.soon {
+    cursor: default;
+    opacity: 0.55;
+    color: rgba(61, 44, 24, 0.65);
+    background: #ede5d8;
+    box-shadow: inset 0 0 0 1px rgba(141, 106, 58, 0.2);
+    position: relative;
+}
+
+.gallery-page.soon::after {
+    content: "скоро";
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: lowercase;
+    color: rgba(141, 106, 58, 0.85);
+    white-space: nowrap;
 }
 
 .gallery-cal {
