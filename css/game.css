@@ -182,7 +182,7 @@ body {
     color: var(--coral);
 }
 
-.hw-banner {
+.ny-banner {
     appearance: none;
     border: 0;
     margin-top: 14px;
@@ -191,34 +191,35 @@ body {
     border-radius: 18px;
     overflow: hidden;
     cursor: pointer;
-    background: #2b2440;
-    box-shadow: 0 8px 18px rgba(42, 24, 16, 0.22);
+    background: #1e3358;
+    box-shadow: 0 8px 18px rgba(30, 44, 72, 0.28);
     text-align: left;
     font: inherit;
     color: #fff8ee;
 }
 
-.hw-banner img {
+.ny-banner img {
     display: block;
     width: 100%;
     height: 92px;
     object-fit: cover;
-    object-position: 50% 40%;
+    object-position: 50% 50%;
 }
 
-.hw-banner-copy {
+.ny-banner-copy {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 8px;
     padding: 8px 12px 10px;
-    background: linear-gradient(180deg, #4a3a68, #2b2440);
+    background: linear-gradient(180deg, #3d5f88, #243f62);
     font-size: 13px;
 }
 
-.hw-banner-copy strong {
+.ny-banner-copy strong {
     font-size: 15px;
     letter-spacing: 0.02em;
+    color: #f6e6b8;
 }
 
 .menu-actions {

@@ -278,6 +278,8 @@ function isDev() {
     return Boolean(save.dev);
 }
 
+const NY_BANNER_JAN_LAST = 15;
+
 function halloweenLive() {
     if (isDev()) return true;
     const q = new URLSearchParams(location.search);
@@ -285,13 +287,27 @@ function halloweenLive() {
     return todayIso() >= "2026-10-15";
 }
 
+/** Баннер в меню: декабрь и 1–15 января (МСК). */
+function newYearBannerLive() {
+    if (isDev()) return true;
+    const q = new URLSearchParams(location.search);
+    if (q.has("ny")) return true;
+    const { m, day } = moscowParts();
+    if (m === 12) return true;
+    if (m === 1 && day <= NY_BANNER_JAN_LAST) return true;
+    return false;
+}
+
 function syncHalloweenUi() {
     const live = halloweenLive();
-    const banner = $("hw-banner");
     const tab = $("gallery-page-hw");
-    if (banner) banner.hidden = !live;
     if (tab) tab.hidden = !live;
     if (!live && galleryPage === 4) galleryPage = 1;
+}
+
+function syncNewYearBanner() {
+    const banner = $("ny-banner");
+    if (banner) banner.hidden = !newYearBannerLive();
 }
 
 function fitPlayMosaic() {
@@ -766,6 +782,7 @@ function renderMenu() {
     chip.hidden = !(isDev() || forced);
     chip.textContent = `Площадка: ${platform.id}`;
     syncHalloweenUi();
+    syncNewYearBanner();
 }
 
 function miniMosaic(level, filled) {
@@ -2516,9 +2533,8 @@ $("gallery-page-soon").addEventListener("click", () => {
     galleryPage = 5;
     renderGallery();
 });
-$("hw-banner")?.addEventListener("click", () => {
-    galleryPage = 4;
-    showScreen("gallery");
+$("ny-banner")?.addEventListener("click", () => {
+    showScreen("bonus");
 });
 $("howto-play").addEventListener("click", () => enterPlay(nextPlayIndex(), { fromHowto: true }));
 $("news-close").addEventListener("click", closeNews);

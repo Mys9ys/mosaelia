@@ -27,6 +27,7 @@ $relFiles = @(
     "css/game.css",
     "img/favicon.png",
     "img/apple-touch-icon.png",
+    "img/new-year-banner.svg",
     "img/halloween-banner.jpg",
     "js/game.js",
     "js/version.js",
