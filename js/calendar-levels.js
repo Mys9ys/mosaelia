@@ -1,7 +1,7 @@
-import { moscowParts } from "./calendar.js";
-import { OCT_LEVELS } from "./october.js";
-import { DEC_LEVELS } from "./december.js";
-import { JAN_LEVELS } from "./january.js";
+import { moscowParts } from "./calendar.js?v=61";
+import { OCT_LEVELS } from "./october.js?v=59";
+import { DEC_LEVELS } from "./december.js?v=2";
+import { JAN_LEVELS } from "./january.js?v=2";
 
 /** Текущий месяц календаря (МСК). */
 export function calendarMonthParts() {

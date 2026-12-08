@@ -6,7 +6,7 @@ import {
     calendarDayRecordValid,
     calendarLevelsForIso,
     calendarMonthParts
-} from "./calendar-levels.js?v=2";
+} from "./calendar-levels.js?v=3";
 import { daysInMonth, isoDay, mondayIndex, MONTHS_RU, moscowParts, octIndexForIso, todayIso } from "./calendar.js?v=60";
 import { createPlatform } from "./platform/index.js";
 import { fetchLeaders, fetchRanks, fetchShopStats, guestId, track } from "./stats.js";
