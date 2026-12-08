@@ -193,7 +193,7 @@ export const JAN_ART = [
     { id: "jan01", title: "У порога", rows: [
         "woodD wood  wood  wood  woodD",
         "wood  cloud cloud cloud wood",
-        "stoneL porcelain porcelain stoneL",
+        "stoneL porcelain porcelain porcelain stoneL",
         "stone stone stone stone stone"
     ]},
     { id: "jan02", title: "Сосульки", rows: [

@@ -18,6 +18,16 @@ if (DEC_ART.length !== 31 || JAN_ART.length !== 31) {
     throw new Error(`expected 31 days each, got dec=${DEC_ART.length} jan=${JAN_ART.length}`);
 }
 
+for (const [name, pack] of [["DEC", DEC_ART], ["JAN", JAN_ART]]) {
+    for (const item of pack) {
+        const lens = item.rows.map((r) => r.trim().split(/\s+/).length);
+        const cols = lens[0];
+        if (lens.some((l) => l !== cols)) {
+            throw new Error(`uneven grid ${name} ${item.id}: ${lens.join(",")}`);
+        }
+    }
+}
+
 fs.writeFileSync(path.join(root, "december.js"), emit("DEC_LEVELS", DEC_ART));
 fs.writeFileSync(path.join(root, "january.js"), emit("JAN_LEVELS", JAN_ART));
 console.log("wrote unique december.js + january.js", DEC_ART.length, JAN_ART.length);

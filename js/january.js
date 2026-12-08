@@ -8,7 +8,7 @@ export const JAN_LEVELS = [
     level("jan01", "У порога", g(
         "woodD wood  wood  wood  woodD",
         "wood  cloud cloud cloud wood",
-        "stoneL porcelain porcelain stoneL",
+        "stoneL porcelain porcelain porcelain stoneL",
         "stone stone stone stone stone"
     ), 2, 3),
     level("jan02", "Сосульки", g(
