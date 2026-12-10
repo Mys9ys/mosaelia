@@ -43,14 +43,6 @@ function mosaelia_load_events(): array {
     return $out;
 }
 
-function mosaelia_event_is_daily(array $row): bool {
-    if (!empty($row["daily"])) {
-        return true;
-    }
-    $level = (string) ($row["level"] ?? "");
-    return (bool) preg_match("/^oct\\d/i", $level);
-}
-
 function mosaelia_event_is_replay(array $row): bool {
     if (array_key_exists("replay", $row)) {
         return !empty($row["replay"]);
@@ -58,11 +50,13 @@ function mosaelia_event_is_replay(array $row): bool {
     return empty($row["first"]);
 }
 
-/** @return bool whether this complete event counts toward a global board */
+/**
+ * Первое прохождение считается и в кампании, и в календаре (сегодня и прошлые дни).
+ * Повтор той же картины в общие таблицы не входит.
+ *
+ * @return bool whether this complete event counts toward a global board
+ */
 function mosaelia_event_counts_for_board(array $row, string $board): bool {
-    if (mosaelia_event_is_daily($row)) {
-        return false;
-    }
     $replay = mosaelia_event_is_replay($row);
     if ($board === "clears") {
         return !empty($row["first"]);
