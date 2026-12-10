@@ -229,6 +229,38 @@ body {
     padding: 8px 4px 6px;
 }
 
+.menu-auth {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.menu-auth[hidden] {
+    display: none;
+}
+
+.menu-auth-user {
+    margin: 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.menu-auth .secondary {
+    height: 44px;
+    font-size: 14px;
+}
+
+.menu-auth-out {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: 600 13px var(--ui);
+    cursor: pointer;
+}
+
 .secondary {
     appearance: none;
     border: 0;

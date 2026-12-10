@@ -1,0 +1,18 @@
+<?php
+
+require_once __DIR__ . "/auth-lib.php";
+
+mosaelia_auth_cors();
+header("Content-Type: application/json; charset=utf-8");
+
+if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
+    http_response_code(204);
+    exit;
+}
+
+$ready = mosaelia_auth_ready();
+echo json_encode([
+    "ok" => 1,
+    "vk" => $ready && mosaelia_auth_provider("vk") !== null,
+    "yandex" => $ready && mosaelia_auth_provider("yandex") !== null,
+], JSON_UNESCAPED_UNICODE);

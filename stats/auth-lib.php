@@ -1,0 +1,311 @@
+<?php
+
+require_once __DIR__ . "/db.php";
+require_once __DIR__ . "/ranks-lib.php";
+
+function mosaelia_auth_cors(): void {
+    $origin = (string) ($_SERVER["HTTP_ORIGIN"] ?? "");
+    $allowed = $origin !== "" && (
+        $origin === "http://mosaelia.loc"
+        || $origin === "https://mosaelia.loc"
+        || $origin === "http://localhost"
+        || $origin === "https://mosaelia.ru"
+        || $origin === "http://mosaelia.ru"
+        || (bool) preg_match("#^https://([a-z0-9-]+\\.)?mosaelia\\.ru$#", $origin)
+    );
+    if ($allowed) {
+        header("Access-Control-Allow-Origin: " . $origin);
+        header("Access-Control-Allow-Credentials: true");
+        header("Vary: Origin");
+    }
+    header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
+    header("Access-Control-Allow-Headers: Content-Type");
+}
+
+function mosaelia_auth_provider(string $provider): ?array {
+    if ($provider !== "vk" && $provider !== "yandex") {
+        return null;
+    }
+    $auth = mosaelia_config()["auth"][$provider] ?? null;
+    if (!is_array($auth)) {
+        return null;
+    }
+    $clientId = trim((string) ($auth["client_id"] ?? ""));
+    if ($clientId === "") {
+        return null;
+    }
+    $redirect = trim((string) ($auth["redirect"] ?? ""));
+    if ($redirect === "") {
+        $https = !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off";
+        $host = (string) ($_SERVER["HTTP_HOST"] ?? "mosaelia.ru");
+        $redirect = ($https ? "https" : "http") . "://" . $host . "/stats/auth-callback.php";
+    }
+    return [
+        "id" => $provider,
+        "client_id" => $clientId,
+        "client_secret" => (string) ($auth["client_secret"] ?? ""),
+        "redirect" => $redirect,
+    ];
+}
+
+function mosaelia_auth_ready(): bool {
+    return mosaelia_db_required() && mosaelia_db() instanceof PDO;
+}
+
+function mosaelia_cookie(string $name, string $value, int $ttl): void {
+    $secure = !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off";
+    setcookie($name, $value, [
+        "expires" => time() + $ttl,
+        "path" => "/",
+        "secure" => $secure,
+        "httponly" => true,
+        "samesite" => "Lax",
+    ]);
+}
+
+function mosaelia_cookie_clear(string $name): void {
+    mosaelia_cookie($name, "", -3600);
+}
+
+function mosaelia_auth_guest_id(string $raw): string {
+    $id = preg_replace("/[^a-zA-Z0-9_-]/", "", $raw);
+    if (!is_string($id) || $id === "" || strlen($id) > 80) {
+        return bin2hex(random_bytes(16));
+    }
+    return $id;
+}
+
+function mosaelia_http_form(string $url, array $fields, array $headers = []): array {
+    $body = http_build_query($fields);
+    if (function_exists("curl_init")) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $body,
+            CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 12,
+        ]);
+        $raw = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+    } else {
+        $context = stream_context_create([
+            "http" => [
+                "method" => "POST",
+                "header" => implode("\r\n", array_merge(["Content-Type: application/x-www-form-urlencoded"], $headers)),
+                "content" => $body,
+                "timeout" => 12,
+            ],
+        ]);
+        $raw = file_get_contents($url, false, $context);
+        $code = 200;
+    }
+    $json = is_string($raw) ? json_decode($raw, true) : null;
+    return ["code" => $code, "json" => is_array($json) ? $json : []];
+}
+
+function mosaelia_http_get(string $url, array $headers): array {
+    if (function_exists("curl_init")) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 12,
+        ]);
+        $raw = curl_exec($ch);
+        curl_close($ch);
+    } else {
+        $context = stream_context_create([
+            "http" => [
+                "method" => "GET",
+                "header" => implode("\r\n", $headers),
+                "timeout" => 12,
+            ],
+        ]);
+        $raw = file_get_contents($url, false, $context);
+    }
+    $json = is_string($raw) ? json_decode($raw, true) : null;
+    return is_array($json) ? $json : [];
+}
+
+function mosaelia_pkce_challenge(string $verifier): string {
+    return rtrim(strtr(base64_encode(hash("sha256", $verifier, true)), "+/", "-_"), "=");
+}
+
+function mosaelia_merge_saves(?array $local, ?array $remote): array {
+    $local = is_array($local) ? $local : [];
+    $remote = is_array($remote) ? $remote : [];
+    if (!$local) {
+        return $remote;
+    }
+    if (!$remote) {
+        return $local;
+    }
+    $completed = array_values(array_unique(array_merge(
+        array_values($local["completed"] ?? []),
+        array_values($remote["completed"] ?? [])
+    )));
+    $frames = array_values(array_unique(array_merge(
+        array_values($local["framesOwned"] ?? []),
+        array_values($remote["framesOwned"] ?? [])
+    )));
+    if (!$frames) {
+        $frames = ["oak"];
+    }
+    $frame = (string) ($remote["frame"] ?? "");
+    if (!in_array($frame, $frames, true)) {
+        $frame = (string) ($local["frame"] ?? "oak");
+    }
+    $cal = is_array($local["calDays"] ?? null) ? $local["calDays"] : [];
+    foreach ((array) ($remote["calDays"] ?? []) as $iso => $rec) {
+        if (!is_array($rec)) {
+            continue;
+        }
+        $prev = is_array($cal[$iso] ?? null) ? $cal[$iso] : null;
+        $moves = (int) ($rec["moves"] ?? 0);
+        if (!$prev || ($moves > 0 && $moves < (int) ($prev["moves"] ?? 0))) {
+            $cal[$iso] = $rec;
+        } elseif (!empty($rec["clean"]) && empty($prev["clean"])) {
+            $cal[$iso] = array_merge($prev, ["clean" => true]);
+        }
+    }
+    $bestMoves = is_array($local["bestMoves"] ?? null) ? $local["bestMoves"] : [];
+    foreach ((array) ($remote["bestMoves"] ?? []) as $id => $moves) {
+        $n = (int) $moves;
+        if ($n > 0 && (!isset($bestMoves[$id]) || $n < (int) $bestMoves[$id])) {
+            $bestMoves[$id] = $n;
+        }
+    }
+    $bestStars = is_array($local["bestStars"] ?? null) ? $local["bestStars"] : [];
+    foreach ((array) ($remote["bestStars"] ?? []) as $id => $stars) {
+        $bestStars[$id] = max((int) ($bestStars[$id] ?? 0), (int) $stars);
+    }
+    $cleanRuns = array_merge(
+        is_array($local["cleanRuns"] ?? null) ? $local["cleanRuns"] : [],
+        is_array($remote["cleanRuns"] ?? null) ? $remote["cleanRuns"] : []
+    );
+    $out = array_merge($local, $remote);
+    $out["coins"] = max((int) ($local["coins"] ?? 0), (int) ($remote["coins"] ?? 0));
+    $out["unlocked"] = max((int) ($local["unlocked"] ?? 0), (int) ($remote["unlocked"] ?? 0));
+    $out["completed"] = $completed;
+    $out["framesOwned"] = $frames;
+    $out["frame"] = $frame;
+    $out["calDays"] = $cal;
+    $out["bestMoves"] = $bestMoves;
+    $out["bestStars"] = $bestStars;
+    $out["cleanRuns"] = $cleanRuns;
+    $out["mute"] = !empty($local["mute"]);
+    $out["seenHowto"] = !empty($local["seenHowto"]) || !empty($remote["seenHowto"]);
+    foreach (["shuffles", "undos", "wands", "extraTokens"] as $key) {
+        $out[$key] = max((int) ($local[$key] ?? 0), (int) ($remote[$key] ?? 0));
+    }
+    return $out;
+}
+
+function mosaelia_auth_reassign(PDO $pdo, string $from, string $to): void {
+    if ($from === "" || $from === $to) {
+        return;
+    }
+    $pdo->prepare("UPDATE events SET player_id = ? WHERE player_id = ?")->execute([$to, $from]);
+    $rows = $pdo->prepare("SELECT level, name, moves, clean, t FROM level_best WHERE player_id = ?");
+    $rows->execute([$from]);
+    foreach ($rows->fetchAll() as $row) {
+        mosaelia_db_upsert_rank(
+            $pdo,
+            (string) $row["level"],
+            $to,
+            (int) $row["moves"],
+            (int) $row["clean"],
+            (string) ($row["name"] ?? ""),
+            (int) ($row["t"] ?? 0)
+        );
+    }
+    $pdo->prepare("DELETE FROM level_best WHERE player_id = ?")->execute([$from]);
+    $src = $pdo->prepare("SELECT save_json FROM players WHERE id = ?");
+    $src->execute([$from]);
+    $srcSave = json_decode((string) $src->fetchColumn(), true);
+    $dst = $pdo->prepare("SELECT save_json FROM players WHERE id = ?");
+    $dst->execute([$to]);
+    $dstSave = json_decode((string) $dst->fetchColumn(), true);
+    $merged = mosaelia_merge_saves(is_array($srcSave) ? $srcSave : [], is_array($dstSave) ? $dstSave : []);
+    if ($merged) {
+        $pdo->prepare("UPDATE players SET save_json = ? WHERE id = ?")->execute([
+            json_encode($merged, JSON_UNESCAPED_UNICODE),
+            $to,
+        ]);
+    }
+    $pdo->prepare("DELETE FROM sessions WHERE player_id = ?")->execute([$from]);
+    $pdo->prepare("DELETE FROM players WHERE id = ?")->execute([$from]);
+}
+
+function mosaelia_auth_link(PDO $pdo, string $guestId, string $provider, string $externalId, string $name): string {
+    if ($provider !== "vk" && $provider !== "yandex") {
+        return $guestId;
+    }
+    $column = $provider === "vk" ? "vk_user_id" : "yandex_user_id";
+    $externalId = substr(preg_replace("/[^0-9]/", "", $externalId), 0, 32);
+    if ($externalId === "") {
+        return $guestId;
+    }
+    $name = mosaelia_sanitize_name($name);
+    $now = (int) round(microtime(true) * 1000);
+    mosaelia_db_touch_player($pdo, $guestId, $name, $now);
+    $found = $pdo->prepare("SELECT id FROM players WHERE $column = ?");
+    $found->execute([$externalId]);
+    $existing = (string) ($found->fetchColumn() ?: "");
+    $canonical = $guestId;
+    if ($existing !== "" && $existing !== $guestId) {
+        mosaelia_auth_reassign($pdo, $guestId, $existing);
+        $canonical = $existing;
+    }
+    $pdo->prepare("UPDATE players SET $column = ?, name = IF(? <> '', ?, name) WHERE id = ?")->execute([
+        $externalId,
+        $name,
+        $name,
+        $canonical,
+    ]);
+    return $canonical;
+}
+
+function mosaelia_auth_open_session(PDO $pdo, string $playerId): void {
+    $token = bin2hex(random_bytes(32));
+    $now = time();
+    $pdo->prepare("INSERT INTO sessions (token, player_id, created_at, expires_at) VALUES (?, ?, ?, ?)")->execute([
+        $token,
+        $playerId,
+        $now,
+        $now + 30 * 86400,
+    ]);
+    mosaelia_cookie("mosaelia_session", $token, 30 * 86400);
+}
+
+function mosaelia_session_player(): ?array {
+    $token = (string) ($_COOKIE["mosaelia_session"] ?? "");
+    if (!preg_match("/^[a-f0-9]{64}$/", $token)) {
+        return null;
+    }
+    $pdo = mosaelia_db();
+    if (!$pdo) {
+        return null;
+    }
+    $stmt = $pdo->prepare(
+        "SELECT p.id, p.name, p.save_json, p.vk_user_id, p.yandex_user_id
+         FROM sessions s
+         JOIN players p ON p.id = s.player_id
+         WHERE s.token = ? AND s.expires_at > ?"
+    );
+    $stmt->execute([$token, time()]);
+    $row = $stmt->fetch();
+    return is_array($row) ? $row : null;
+}
+
+function mosaelia_auth_fail(string $code): void {
+    header("Location: /?auth_error=" . rawurlencode($code));
+    exit;
+}
+
+if (isset($_SERVER["SCRIPT_FILENAME"]) && realpath((string) $_SERVER["SCRIPT_FILENAME"]) === __FILE__) {
+    http_response_code(404);
+    exit;
+}

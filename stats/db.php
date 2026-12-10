@@ -105,7 +105,51 @@ function mosaelia_db_ensure(PDO $pdo): void {
             KEY idx_level_moves (level, moves, t)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
     );
+    mosaelia_db_add_column($pdo, "players", "vk_user_id", "vk_user_id VARCHAR(32) NULL");
+    mosaelia_db_add_column($pdo, "players", "yandex_user_id", "yandex_user_id VARCHAR(32) NULL");
+    mosaelia_db_add_column($pdo, "players", "save_json", "save_json MEDIUMTEXT NULL");
+    mosaelia_db_add_index($pdo, "players", "uniq_vk", "CREATE UNIQUE INDEX uniq_vk ON players (vk_user_id)");
+    mosaelia_db_add_index($pdo, "players", "uniq_yandex", "CREATE UNIQUE INDEX uniq_yandex ON players (yandex_user_id)");
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS sessions (
+            token CHAR(64) NOT NULL,
+            player_id VARCHAR(80) NOT NULL,
+            created_at BIGINT NOT NULL,
+            expires_at BIGINT NOT NULL,
+            PRIMARY KEY (token),
+            KEY idx_session_player (player_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
+    $pdo->exec(
+        "CREATE TABLE IF NOT EXISTS oauth_states (
+            state CHAR(64) NOT NULL,
+            provider VARCHAR(16) NOT NULL,
+            guest_id VARCHAR(80) NOT NULL,
+            verifier VARCHAR(128) NOT NULL,
+            created_at BIGINT NOT NULL,
+            PRIMARY KEY (state)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+    );
     $done = true;
+}
+
+function mosaelia_db_add_column(PDO $pdo, string $table, string $column, string $definition): void {
+    $stmt = $pdo->prepare("SHOW COLUMNS FROM `$table` LIKE ?");
+    $stmt->execute([$column]);
+    if ($stmt->fetch()) {
+        return;
+    }
+    $pdo->exec("ALTER TABLE `$table` ADD COLUMN $definition");
+}
+
+function mosaelia_db_add_index(PDO $pdo, string $table, string $name, string $sql): void {
+    $rows = $pdo->query("SHOW INDEX FROM `$table`")->fetchAll();
+    foreach ($rows as $row) {
+        if (($row["Key_name"] ?? "") === $name) {
+            return;
+        }
+    }
+    $pdo->exec($sql);
 }
 
 function mosaelia_db_touch_player(PDO $pdo, string $id, string $name, int $t): void {

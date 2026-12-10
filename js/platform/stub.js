@@ -1,3 +1,4 @@
+import { accountDisplayName, pullAccount } from "../auth.js?v=1";
 import { bindVisibility, placeholderAd, readLocal, writeLocal } from "./local.js";
 
 export function createStub() {
@@ -19,7 +20,9 @@ export function createStub() {
             writeLocal(data);
         },
         async load() {
-            return readLocal();
+            const local = readLocal();
+            const merged = await pullAccount(local);
+            return merged || local;
         },
         async showInterstitial() {
             return placeholderAd(
@@ -43,7 +46,7 @@ export function createStub() {
             return (navigator.language || "ru").slice(0, 2);
         },
         playerName() {
-            return "";
+            return accountDisplayName();
         },
         async submitScore() {},
         async showLeaderboard() {

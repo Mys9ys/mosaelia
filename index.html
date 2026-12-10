@@ -16,7 +16,7 @@
             document.head.appendChild(s);
         })();
     </script>
-    <link rel="stylesheet" href="css/game.css?v=81">
+    <link rel="stylesheet" href="css/game.css?v=82">
     <link rel="icon" type="image/png" sizes="32x32" href="img/favicon.png">
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 </head>
@@ -83,6 +83,12 @@
                 <button class="secondary" id="bonus-btn" type="button">Календарь</button>
                 <button class="secondary" id="shop-btn" type="button">Магазин</button>
                 <button class="secondary" id="leaders-btn" type="button">Рейтинг</button>
+                <div class="menu-auth" id="menu-auth" hidden>
+                    <p class="menu-auth-user" id="auth-user" hidden></p>
+                    <button class="secondary" id="auth-vk" type="button" hidden>Войти через VK</button>
+                    <button class="secondary" id="auth-ya" type="button" hidden>Войти через Яндекс</button>
+                    <button class="menu-auth-out" id="auth-out" type="button" hidden>Выйти</button>
+                </div>
             </div>
             <p class="app-version" id="app-version"></p>
         </section>
@@ -503,6 +509,6 @@
             document.head.appendChild(bridge);
         })();
     </script>
-    <script type="module" src="js/game.js?v=91"></script>
+    <script type="module" src="js/game.js?v=92"></script>
 </body>
 </html>

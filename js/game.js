@@ -11,6 +11,7 @@ import {
 } from "./calendar-levels.js?v=5";
 import { daysInMonth, isoDay, mondayIndex, MONTHS_RU, moscowParts, octIndexForIso, todayIso } from "./calendar.js?v=60";
 import { createPlatform } from "./platform/index.js";
+import { accountState, authAllowed, logoutAccount, queueAccountSave, startLogin } from "./auth.js?v=1";
 import { fetchLeaders, fetchRanks, fetchShopStats, guestId, track } from "./stats.js";
 
 const LEVELS = CAMPAIGN.concat(HW_LEVELS);
@@ -252,6 +253,7 @@ const state = {
 
 function persist() {
     Promise.resolve(platform.save(save)).catch(() => {});
+    queueAccountSave(save);
 }
 
 function readCount(value, fallback) {
@@ -783,6 +785,28 @@ function renderMenu() {
     chip.textContent = `Площадка: ${platform.id}`;
     syncHalloweenUi();
     syncNewYearBanner();
+    paintAuth();
+}
+
+function paintAuth() {
+    const box = $("menu-auth");
+    if (!box) return;
+    const allowed = platform.id === "stub" && authAllowed();
+    const { session, providers } = accountState();
+    const showVk = allowed && !session && providers.vk;
+    const showYa = allowed && !session && providers.yandex;
+    box.hidden = !allowed || (!session && !showVk && !showYa);
+    const user = $("auth-user");
+    const out = $("auth-out");
+    const vk = $("auth-vk");
+    const ya = $("auth-ya");
+    if (vk) vk.hidden = !showVk;
+    if (ya) ya.hidden = !showYa;
+    if (user) {
+        user.hidden = !session || !allowed;
+        user.textContent = session ? `Вы вошли: ${session.name || "игрок"}` : "";
+    }
+    if (out) out.hidden = !session || !allowed;
 }
 
 function miniMosaic(level, filled) {
@@ -2462,6 +2486,12 @@ $("daily-btn").addEventListener("click", () => {
 $("shop-btn").addEventListener("click", () => showScreen("shop"));
 $("shop-back").addEventListener("click", () => showScreen("menu"));
 $("leaders-btn").addEventListener("click", () => showScreen("leaders"));
+$("auth-vk")?.addEventListener("click", () => startLogin("vk"));
+$("auth-ya")?.addEventListener("click", () => startLogin("yandex"));
+$("auth-out")?.addEventListener("click", async () => {
+    await logoutAccount();
+    renderMenu();
+});
 $("leaders-back").addEventListener("click", () => showScreen("menu"));
 document.querySelectorAll(".leaders-tab[data-period]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -2607,6 +2637,13 @@ window.addEventListener("resize", syncViewport);
 window.visualViewport?.addEventListener("resize", syncViewport);
 
 showScreen("menu");
+const authError = new URLSearchParams(location.search).get("auth_error");
+if (authError) {
+    toast(authError === "config" ? "Вход ещё не настроен" : "Не удалось войти");
+    const url = new URL(location.href);
+    url.searchParams.delete("auth_error");
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
+}
 document.documentElement.lang = (platform.locale() || "ru").slice(0, 2);
 platform.ready();
 window.__mosGameReady = true;

@@ -10,4 +10,18 @@ return [
         "user" => "",
         "pass" => "",
     ],
+    // Вход только на mosaelia.ru. Пока client_id пустой, кнопок в меню нет.
+    // VK ID: https://id.vk.com  Яндекс OAuth: https://oauth.yandex.ru
+    // redirect в кабинете приложения должен совпасть с полем redirect.
+    "auth" => [
+        "vk" => [
+            "client_id" => "",
+            "redirect" => "https://mosaelia.ru/stats/auth-callback.php",
+        ],
+        "yandex" => [
+            "client_id" => "",
+            "client_secret" => "",
+            "redirect" => "https://mosaelia.ru/stats/auth-callback.php",
+        ],
+    ],
 ];

@@ -15,6 +15,17 @@ export function guestId() {
     }
 }
 
+export function setGuestId(id) {
+    const clean = String(id || "").replace(/[^a-zA-Z0-9_-]/g, "");
+    if (!clean || clean.length > 80) return guestId();
+    try {
+        localStorage.setItem(ID_KEY, clean);
+    } catch {
+        /* ignore */
+    }
+    return clean;
+}
+
 function endpoint() {
     const host = location.hostname;
     if (host === "mosaelia.loc" || host === "localhost" || host === "127.0.0.1") {
