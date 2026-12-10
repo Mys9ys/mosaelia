@@ -11,8 +11,12 @@ if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
 }
 
 $ready = mosaelia_auth_ready();
+$group = mosaelia_vk_group();
 echo json_encode([
     "ok" => 1,
     "vk" => $ready && mosaelia_auth_provider("vk") !== null,
     "yandex" => $ready && mosaelia_auth_provider("yandex") !== null,
+    "group" => $group !== null,
+    "group_app" => $group !== null && $group["client_secret"] !== "",
+    "group_id" => $group["group_id"] ?? "",
 ], JSON_UNESCAPED_UNICODE);

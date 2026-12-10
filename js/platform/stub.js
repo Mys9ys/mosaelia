@@ -1,4 +1,4 @@
-import { accountDisplayName, pullAccount } from "../auth.js?v=1";
+import { accountDisplayName, pullAccount } from "../auth.js?v=2";
 import { bindVisibility, placeholderAd, readLocal, writeLocal } from "./local.js";
 
 export function createStub() {

@@ -2,7 +2,7 @@ import { guestId, setGuestId } from "./stats.js";
 import { writeLocal } from "./platform/local.js";
 
 let session = null;
-let providers = { vk: false, yandex: false };
+let providers = { vk: false, yandex: false, group: false, groupApp: false, groupId: "" };
 let saveTimer = 0;
 
 export function authAllowed() {
@@ -31,18 +31,33 @@ function authUrl(file) {
     return new URL(file, new URL("stats/", location.href)).href;
 }
 
-async function refreshProviders() {
-    if (!authAllowed()) {
-        providers = { vk: false, yandex: false };
+function canAskAuth() {
+    const host = location.hostname;
+    return host === "mosaelia.ru"
+        || host.endsWith(".mosaelia.ru")
+        || host === "mosaelia.loc"
+        || host === "localhost"
+        || host === "127.0.0.1";
+}
+
+export async function loadAuthProviders() {
+    if (!canAskAuth()) {
+        providers = { vk: false, yandex: false, group: false, groupApp: false, groupId: "" };
         return;
     }
     try {
         const res = await fetch(authUrl("auth-config.php"), { credentials: "include" });
         if (!res.ok) return;
         const data = await res.json();
-        providers = { vk: Boolean(data?.vk), yandex: Boolean(data?.yandex) };
+        providers = {
+            vk: Boolean(data?.vk),
+            yandex: Boolean(data?.yandex),
+            group: Boolean(data?.group),
+            groupApp: Boolean(data?.group_app),
+            groupId: String(data?.group_id || "")
+        };
     } catch {
-        providers = { vk: false, yandex: false };
+        providers = { vk: false, yandex: false, group: false, groupApp: false, groupId: "" };
     }
 }
 
@@ -91,7 +106,7 @@ function mergeSaves(local, remote) {
 
 export async function pullAccount(local) {
     if (!authAllowed()) return null;
-    await refreshProviders();
+    await loadAuthProviders();
     try {
         const res = await fetch(authUrl("auth-me.php"), { credentials: "include" });
         if (!res.ok) {
@@ -136,6 +151,20 @@ export function startLogin(provider) {
     url.searchParams.set("provider", provider);
     url.searchParams.set("id", guestId());
     location.href = url.href;
+}
+
+export async function claimVkGroup() {
+    const res = await fetch(authUrl("auth-group.php"), {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            id: guestId(),
+            vk_query: location.search || ""
+        })
+    });
+    if (!res.ok) return { ok: false };
+    return res.json();
 }
 
 export async function logoutAccount() {

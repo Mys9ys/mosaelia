@@ -58,6 +58,7 @@ $relFiles = @(
     "stats/auth-me.php",
     "stats/auth-save.php",
     "stats/auth-logout.php",
+    "stats/auth-group.php",
     "js/auth.js",
     "stats/rank.php",
     "stats/ranks-lib.php",

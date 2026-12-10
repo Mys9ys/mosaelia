@@ -108,6 +108,7 @@ function mosaelia_db_ensure(PDO $pdo): void {
     mosaelia_db_add_column($pdo, "players", "vk_user_id", "vk_user_id VARCHAR(32) NULL");
     mosaelia_db_add_column($pdo, "players", "yandex_user_id", "yandex_user_id VARCHAR(32) NULL");
     mosaelia_db_add_column($pdo, "players", "save_json", "save_json MEDIUMTEXT NULL");
+    mosaelia_db_add_column($pdo, "players", "vk_group_at", "vk_group_at BIGINT NULL");
     mosaelia_db_add_index($pdo, "players", "uniq_vk", "CREATE UNIQUE INDEX uniq_vk ON players (vk_user_id)");
     mosaelia_db_add_index($pdo, "players", "uniq_yandex", "CREATE UNIQUE INDEX uniq_yandex ON players (yandex_user_id)");
     $pdo->exec(

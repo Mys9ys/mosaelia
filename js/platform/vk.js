@@ -163,6 +163,17 @@ export function createVk() {
                 return false;
             }
         },
+        async joinGroup(groupId) {
+            if (!bridge) return false;
+            const id = Number(groupId);
+            if (!id) return false;
+            try {
+                const res = await bridge.send("VKWebAppJoinGroup", { group_id: id });
+                return Boolean(res?.result);
+            } catch {
+                return false;
+            }
+        },
         async share(text) {
             if (!bridge) return false;
             try {

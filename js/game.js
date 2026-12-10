@@ -11,7 +11,7 @@ import {
 } from "./calendar-levels.js?v=5";
 import { daysInMonth, isoDay, mondayIndex, MONTHS_RU, moscowParts, octIndexForIso, todayIso } from "./calendar.js?v=60";
 import { createPlatform } from "./platform/index.js";
-import { accountState, authAllowed, logoutAccount, queueAccountSave, startLogin } from "./auth.js?v=1";
+import { accountState, authAllowed, claimVkGroup, loadAuthProviders, logoutAccount, queueAccountSave, startLogin } from "./auth.js?v=2";
 import { fetchLeaders, fetchRanks, fetchShopStats, guestId, track } from "./stats.js";
 
 const LEVELS = CAMPAIGN.concat(HW_LEVELS);
@@ -220,6 +220,7 @@ function defaultSave() {
 
 window.__mosBoot?.prog(86, "Прогресс…");
 const save = { ...defaultSave(), ...((await platform.load()) || {}) };
+await loadAuthProviders();
 
 const state = {
     levelIndex: 0,
@@ -792,16 +793,20 @@ function paintAuth() {
     const box = $("menu-auth");
     if (!box) return;
     const allowed = platform.id === "stub" && authAllowed();
+    const inVk = platform.id === "vk";
     const { session, providers } = accountState();
     const showVk = allowed && !session && providers.vk;
     const showYa = allowed && !session && providers.yandex;
-    box.hidden = !allowed || (!session && !showVk && !showYa);
+    const showGroup = !save.vkGroup && ((inVk && providers.groupApp) || (allowed && session?.vk && providers.group));
+    box.hidden = !(showVk || showYa || showGroup || (allowed && session));
     const user = $("auth-user");
     const out = $("auth-out");
     const vk = $("auth-vk");
     const ya = $("auth-ya");
+    const group = $("auth-group");
     if (vk) vk.hidden = !showVk;
     if (ya) ya.hidden = !showYa;
+    if (group) group.hidden = !showGroup;
     if (user) {
         user.hidden = !session || !allowed;
         user.textContent = session ? `Вы вошли: ${session.name || "игрок"}` : "";
@@ -2488,6 +2493,39 @@ $("shop-back").addEventListener("click", () => showScreen("menu"));
 $("leaders-btn").addEventListener("click", () => showScreen("leaders"));
 $("auth-vk")?.addEventListener("click", () => startLogin("vk"));
 $("auth-ya")?.addEventListener("click", () => startLogin("yandex"));
+$("auth-group")?.addEventListener("click", async () => {
+    const { providers } = accountState();
+    if (platform.id === "vk") await platform.joinGroup?.(providers.groupId);
+    let data = null;
+    try {
+        data = await claimVkGroup();
+    } catch {
+        data = null;
+    }
+    if (data?.granted) {
+        save.coins += Number(data.coins) || 0;
+        save.vkGroup = true;
+        persist();
+        renderMenu();
+        toast(`+${Number(data.coins) || 50} монет за группу`);
+        return;
+    }
+    if (data?.already) {
+        save.vkGroup = true;
+        persist();
+        renderMenu();
+        toast("Награда за группу уже получена");
+        return;
+    }
+    if (data && data.member === 0) {
+        toast("Сначала вступи в группу");
+        if (platform.id === "stub" && providers.groupId) {
+            window.open(`https://vk.com/club${providers.groupId}`, "_blank", "noopener");
+        }
+        return;
+    }
+    toast("Не удалось проверить подписку");
+});
 $("auth-out")?.addEventListener("click", async () => {
     await logoutAccount();
     renderMenu();

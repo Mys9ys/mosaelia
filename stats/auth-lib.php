@@ -52,6 +52,86 @@ function mosaelia_auth_ready(): bool {
     return mosaelia_db_required() && mosaelia_db() instanceof PDO;
 }
 
+function mosaelia_vk_group(): ?array {
+    $vk = mosaelia_config()["auth"]["vk"] ?? null;
+    if (!is_array($vk)) {
+        return null;
+    }
+    $groupId = substr(preg_replace("/[^0-9]/", "", (string) ($vk["group_id"] ?? "")), 0, 20);
+    $token = trim((string) ($vk["service_token"] ?? ""));
+    if ($groupId === "" || $token === "" || !mosaelia_auth_ready()) {
+        return null;
+    }
+    return [
+        "group_id" => $groupId,
+        "service_token" => $token,
+        "client_secret" => trim((string) ($vk["client_secret"] ?? "")),
+        "client_id" => trim((string) ($vk["client_id"] ?? "")),
+    ];
+}
+
+function mosaelia_vk_launch_user(string $query, string $secret, string $appId): string {
+    if ($secret === "") {
+        return "";
+    }
+    $query = ltrim($query, "?");
+    $params = [];
+    foreach (explode("&", $query) as $part) {
+        if ($part === "") {
+            continue;
+        }
+        $bits = explode("=", $part, 2);
+        $key = rawurldecode($bits[0]);
+        $value = rawurldecode($bits[1] ?? "");
+        $params[$key] = $value;
+    }
+    $sign = (string) ($params["sign"] ?? "");
+    $vk = [];
+    foreach ($params as $key => $value) {
+        if (str_starts_with((string) $key, "vk_")) {
+            $vk[$key] = (string) $value;
+        }
+    }
+    if ($sign === "" || !$vk) {
+        return "";
+    }
+    ksort($vk);
+    $pairs = [];
+    foreach ($vk as $key => $value) {
+        $pairs[] = rawurlencode((string) $key) . "=" . str_replace("%20", "+", rawurlencode($value));
+    }
+    $hash = rtrim(strtr(base64_encode(hash_hmac("sha256", implode("&", $pairs), $secret, true)), "+/", "-_"), "=");
+    if (!hash_equals($hash, $sign)) {
+        return "";
+    }
+    if ($appId !== "" && (string) ($vk["vk_app_id"] ?? "") !== $appId) {
+        return "";
+    }
+    $ts = (int) ($vk["vk_ts"] ?? 0);
+    if ($ts > 0 && abs(time() - $ts) > 86400) {
+        return "";
+    }
+    return substr(preg_replace("/[^0-9]/", "", (string) ($vk["vk_user_id"] ?? "")), 0, 32);
+}
+
+function mosaelia_vk_is_member(string $groupId, string $userId, string $token): ?bool {
+    $url = "https://api.vk.com/method/groups.isMember?" . http_build_query([
+        "group_id" => $groupId,
+        "user_id" => $userId,
+        "access_token" => $token,
+        "v" => "5.199",
+    ]);
+    $json = mosaelia_http_get($url, []);
+    if (isset($json["error"])) {
+        return null;
+    }
+    $response = $json["response"] ?? null;
+    if (is_array($response)) {
+        return !empty($response["member"]);
+    }
+    return (int) $response === 1;
+}
+
 function mosaelia_cookie(string $name, string $value, int $ttl): void {
     $secure = !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off";
     setcookie($name, $value, [
