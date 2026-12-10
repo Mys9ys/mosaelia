@@ -20,19 +20,10 @@ if ($key === "" || !hash_equals($key, $given)) {
     exit;
 }
 
-$lines = [];
-$log = __DIR__ . "/data/events.jsonl";
-if (is_file($log)) {
-    $lines = file($log, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
-}
-
-$events = [];
-foreach ($lines as $line) {
-    $row = json_decode($line, true);
-    if (is_array($row) && !empty($row["id"]) && !empty($row["ev"])) {
-        $events[] = $row;
-    }
-}
+require_once __DIR__ . "/db.php";
+$events = mosaelia_read_events();
+$statsStore = mosaelia_db() ? "MySQL" : "файл events.jsonl";
+$statsDbError = mosaelia_db_required() && !mosaelia_db() ? mosaelia_db_error() : "";
 
 $titles = [
     "dawn" => "Зорька",
@@ -232,7 +223,12 @@ $h = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBST
 <body>
 <main>
     <h1>Статистика</h1>
-    <p class="lead">Только наши события. Яндекс сюда не пишет. Обновляется при заходе на эту страницу.</p>
+    <p class="lead">Только наши события. Яндекс сюда не пишет. Источник: <?= $h($statsStore) ?>. Обновляется при заходе на эту страницу.</p>
+    <?php if ($statsDbError !== "") { ?>
+        <p class="empty">База указана в config.php, но не открылась. <?= $h($statsDbError) ?></p>
+    <?php } elseif (mosaelia_db() && !$events && is_file(__DIR__ . "/data/events.jsonl")) { ?>
+        <p class="empty">База пустая, а файл событий ещё на месте. Один раз открой <code>/stats/migrate.php?k=…</code></p>
+    <?php } ?>
 
     <div class="cards">
         <div class="card"><b><?= (int) $unique ?></b><span>игроков</span></div>

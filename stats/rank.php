@@ -17,6 +17,12 @@ if ($_SERVER["REQUEST_METHOD"] !== "GET") {
 
 require __DIR__ . "/ranks-lib.php";
 
+if (mosaelia_db_required() && !mosaelia_db()) {
+    http_response_code(500);
+    echo json_encode(["ok" => 0, "error" => "db"], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 $level = (string) ($_GET["level"] ?? "");
 $rows = mosaelia_rank_rows($level, 10);
 $total = mosaelia_rank_total($level);

@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . "/db.php";
+
 function mosaelia_sanitize_name($raw) {
     $s = trim((string) $raw);
     $s = preg_replace("/[^\p{L}\p{N} .\-]/u", "", $s);
@@ -97,6 +99,9 @@ function mosaelia_update_rank($level, $id, $moves, $clean, $name) {
     if ($level === "" || $id === "" || $moves < 1 || $moves > 9999) {
         return;
     }
+    if ($pdo = mosaelia_db()) {
+        mosaelia_db_upsert_rank($pdo, $level, $id, $moves, $clean ? 1 : 0, $name);
+    }
     $ranks = mosaelia_load_ranks();
     $bucket = mosaelia_level_bucket($ranks, $level);
     $best = $bucket["best"];
@@ -161,6 +166,9 @@ function mosaelia_event_unique_completers($level) {
 }
 
 function mosaelia_rank_total($level) {
+    if ($pdo = mosaelia_db()) {
+        return mosaelia_db_rank_total($pdo, (string) $level);
+    }
     $ranks = mosaelia_load_ranks();
     $bucket = mosaelia_level_bucket($ranks, $level);
     $stored = (int) $bucket["total"];
@@ -175,6 +183,9 @@ function mosaelia_rank_me($level, $id) {
     $id = preg_replace("/[^a-zA-Z0-9_-]/", "", (string) $id);
     if ($id === "") {
         return null;
+    }
+    if ($pdo = mosaelia_db()) {
+        return mosaelia_db_rank_me($pdo, (string) $level, $id);
     }
     $ranks = mosaelia_load_ranks();
     $bucket = mosaelia_level_bucket($ranks, $level);
@@ -199,6 +210,9 @@ function mosaelia_rank_me($level, $id) {
 
 function mosaelia_rank_rows($level, $limit = 10) {
     $level = substr(preg_replace("/[^a-z0-9_-]/", "", (string) $level), 0, 32);
+    if ($pdo = mosaelia_db()) {
+        return mosaelia_db_rank_rows($pdo, $level, (int) $limit);
+    }
     $ranks = mosaelia_load_ranks();
     $bucket = mosaelia_level_bucket($ranks, $level);
     $sorted = mosaelia_level_sorted_rows($bucket["best"]);

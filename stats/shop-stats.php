@@ -15,6 +15,19 @@ if ($_SERVER["REQUEST_METHOD"] !== "GET") {
     exit;
 }
 
+require_once __DIR__ . "/db.php";
+
+if (mosaelia_db_required() && !mosaelia_db()) {
+    http_response_code(500);
+    echo json_encode(["ok" => 0, "error" => "db"], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($pdo = mosaelia_db()) {
+    echo json_encode(["ok" => 1, "items" => mosaelia_db_shop_item_stats($pdo)], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 $allowed = ["shuffles", "undos", "wands", "extraTokens", "chest"];
 $counts = [];
 $buyers = [];

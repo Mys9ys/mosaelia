@@ -48,6 +48,11 @@ if ($token !== "" && (string) ($data["token"] ?? "") !== $token) {
 
 require_once __DIR__ . "/ranks-lib.php";
 
+if (mosaelia_db_required() && !mosaelia_db()) {
+    http_response_code(500);
+    exit;
+}
+
 $level = substr(preg_replace("/[^a-z0-9_-]/", "", (string) ($data["level"] ?? "")), 0, 32);
 $moves = isset($data["moves"]) ? (int) $data["moves"] : null;
 $clean = !empty($data["clean"]) ? 1 : 0;
@@ -82,6 +87,16 @@ $row = [
     "spent" => $spent,
     "name" => $name,
 ];
+
+$pdo = mosaelia_db();
+if ($pdo) {
+    try {
+        mosaelia_db_insert_event($pdo, $row);
+    } catch (Throwable $e) {
+        http_response_code(500);
+        exit;
+    }
+}
 
 if ($ev === "complete" && $level !== "" && $moves) {
     mosaelia_update_rank($level, $id, $moves, $clean, $name);

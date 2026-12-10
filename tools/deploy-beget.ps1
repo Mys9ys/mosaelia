@@ -49,6 +49,8 @@ $relFiles = @(
     "js/platform/yandex.js",
     "js/platform/vk.js",
     "stats/collect.php",
+    "stats/db.php",
+    "stats/migrate.php",
     "stats/rank.php",
     "stats/ranks-lib.php",
     "stats/leaders.php",

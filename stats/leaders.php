@@ -17,6 +17,12 @@ if ($_SERVER["REQUEST_METHOD"] !== "GET") {
 
 require __DIR__ . "/leaders-lib.php";
 
+if (mosaelia_db_required() && !mosaelia_db()) {
+    http_response_code(500);
+    echo json_encode(["ok" => 0, "error" => "db"], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 $board = (string) ($_GET["board"] ?? "clears");
 $period = (string) ($_GET["period"] ?? "week");
 $meId = preg_replace("/[^a-zA-Z0-9_-]/", "", (string) ($_GET["id"] ?? ""));

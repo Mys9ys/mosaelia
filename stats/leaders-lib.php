@@ -240,6 +240,9 @@ function mosaelia_leader_shop_scores(string $period, string $shopItem): array {
  * @return array{scores: array<string,int>, names: array<string,string>}
  */
 function mosaelia_leader_scores(string $board, string $period): array {
+    if (mosaelia_db()) {
+        return mosaelia_db_leader_scores($board, $period);
+    }
     $period = in_array($period, ["day", "week", "month", "all"], true) ? $period : "week";
     if (preg_match("/^buy-([a-zA-Z0-9_-]+)$/", $board, $buyMatch)) {
         return mosaelia_leader_shop_scores($period, $buyMatch[1]);
