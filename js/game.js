@@ -233,7 +233,8 @@ function defaultSave() {
         shopBuyDate: "",
         shopBuys: {},
         seenNews: "",
-        advent: {}
+        advent: {},
+        vkGroupVisit: 0
     };
 }
 
@@ -851,7 +852,10 @@ function paintAuth() {
     const group = $("auth-group");
     if (vk) vk.hidden = !showVk;
     if (ya) ya.hidden = !showYa;
-    if (group) group.hidden = !showGroup;
+    if (group) {
+        group.hidden = !showGroup;
+        group.textContent = save.vkGroupVisit ? "Проверить подписку" : "100 монет за группу VK";
+    }
     if (user) {
         user.hidden = !session || !allowed;
         user.textContent = session ? `Вы вошли: ${session.name || "игрок"}` : "";
@@ -2538,12 +2542,34 @@ $("shop-back").addEventListener("click", () => showScreen("menu"));
 $("leaders-btn").addEventListener("click", () => showScreen("leaders"));
 $("auth-vk")?.addEventListener("click", () => startLogin("vk"));
 $("auth-ya")?.addEventListener("click", () => startLogin("yandex"));
+function vkGroupId() {
+    const { providers } = accountState();
+    return String(providers.groupId || "241412133").replace(/\D/g, "");
+}
+
+function openVkGroup() {
+    const url = `https://vk.com/club${vkGroupId()}`;
+    if (platform.id === "vk") {
+        platform.joinGroup?.(vkGroupId());
+        return;
+    }
+    const tab = window.open(url, "_blank", "noopener");
+    if (!tab) location.assign(url);
+}
+
 $("auth-group")?.addEventListener("click", async () => {
     const btn = $("auth-group");
     if (btn?.disabled) return;
+    if (!save.vkGroupVisit) {
+        save.vkGroupVisit = 1;
+        persist();
+        if (btn) btn.textContent = "Проверить подписку";
+        openVkGroup();
+        toast("Вступи в группу и вернись. Затем нажми «Проверить подписку».", 4200);
+        return;
+    }
     if (btn) btn.disabled = true;
-    toast("Проверяю группу…", 8000);
-    const { providers } = accountState();
+    toast("Проверяю подписку…", 8000);
     try {
         let token = "";
         if (platform.id === "vk") token = (await platform.userToken?.()) || "";
@@ -2553,36 +2579,26 @@ $("auth-group")?.addEventListener("click", async () => {
         } catch {
             data = null;
         }
-        if (data && data.member === 0 && platform.id === "vk") {
-            await platform.joinGroup?.(providers.groupId);
-            try {
-                data = await claimVkGroup({ token });
-            } catch {
-                data = null;
-            }
-        }
         if (data?.granted) {
-        save.coins += Number(data.coins) || 0;
-        save.vkGroup = true;
-        persist();
-        renderMenu();
-        toast(`+${Number(data.coins) || 100} монет за группу`);
-        return;
-    }
-    if (data?.already) {
-        save.vkGroup = true;
-        persist();
-        renderMenu();
-        toast("Награда за группу уже получена");
-        return;
-    }
-    if (data && data.member === 0) {
-        toast("Сначала вступи в группу");
-        if (platform.id === "stub" && providers.groupId) {
-            window.open(`https://vk.com/club${providers.groupId}`, "_blank", "noopener");
+            save.coins += Number(data.coins) || 0;
+            save.vkGroup = true;
+            persist();
+            renderMenu();
+            toast(`+${Number(data.coins) || 100} монет за группу`);
+            return;
         }
-        return;
-    }
+        if (data?.already) {
+            save.vkGroup = true;
+            persist();
+            renderMenu();
+            toast("Награда за группу уже получена");
+            return;
+        }
+        if (data && data.member === 0) {
+            openVkGroup();
+            toast("Подписки ещё нет. Вступи в группу и проверь снова.", 4200);
+            return;
+        }
         toast("Не удалось проверить подписку");
     } finally {
         if (btn && !save.vkGroup) btn.disabled = false;
