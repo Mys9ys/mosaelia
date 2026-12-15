@@ -16,7 +16,7 @@
             document.head.appendChild(s);
         })();
     </script>
-    <link rel="stylesheet" href="css/game.css?v=82">
+    <link rel="stylesheet" href="css/game.css?v=85">
     <link rel="icon" type="image/png" sizes="32x32" href="img/favicon.png">
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 </head>
@@ -87,7 +87,7 @@
                     <p class="menu-auth-user" id="auth-user" hidden></p>
                     <button class="secondary" id="auth-vk" type="button" hidden>Войти через VK</button>
                     <button class="secondary" id="auth-ya" type="button" hidden>Войти через Яндекс</button>
-                    <button class="secondary" id="auth-group" type="button" hidden>50 монет за группу VK</button>
+                    <button class="secondary" id="auth-group" type="button" hidden>100 монет за группу VK</button>
                     <button class="menu-auth-out" id="auth-out" type="button" hidden>Выйти</button>
                 </div>
             </div>
@@ -137,7 +137,10 @@
                     <div class="brand">Галерея</div>
                     <div class="level-name" id="gallery-sheet">Мастерская 1</div>
                 </div>
-                <span class="hud-spacer"></span>
+                <button class="advent-pic" id="advent-gallery" type="button" hidden aria-label="Адвент">
+                    <img src="img/advent-gift.jpg" alt="">
+                </button>
+                <span class="hud-spacer advent-pad" id="gallery-hud-pad"></span>
             </header>
             <div class="gallery-grid" id="gallery-grid"></div>
             <nav class="gallery-pager" aria-label="Листы галереи">
@@ -156,7 +159,10 @@
                     <div class="brand">Календарь</div>
                     <div class="level-name" id="bonus-sheet">Календарь</div>
                 </div>
-                <span class="hud-spacer"></span>
+                <button class="advent-pic" id="advent-cal" type="button" hidden aria-label="Адвент">
+                    <img src="img/advent-gift.jpg" alt="">
+                </button>
+                <span class="hud-spacer advent-pad" id="cal-hud-pad"></span>
             </header>
             <div class="gallery-cal" id="gallery-cal">
                 <p class="cal-lead">Картины месяца. Пропуск можно открыть за ролик.</p>
@@ -169,6 +175,22 @@
                 <div class="cal-pager-years" id="bonus-year-pager"></div>
                 <div class="gallery-pager" id="bonus-month-pager"></div>
             </nav>
+        </section>
+
+        <section class="screen" id="screen-advent" aria-label="Адвент">
+            <header class="hud">
+                <button class="icon-btn" id="advent-back" type="button" aria-label="В меню"><svg class="ico"><use href="#i-home"/></svg></button>
+                <div class="titles titles-pill">
+                    <div class="brand">Адвент</div>
+                    <div class="level-name" id="advent-title">Подарки</div>
+                </div>
+                <span class="hud-spacer"></span>
+            </header>
+            <div class="advent-body">
+                <p class="cal-lead" id="advent-lead"></p>
+                <div class="advent-tabs" id="advent-tabs"></div>
+                <div class="advent-grid" id="advent-grid"></div>
+            </div>
         </section>
 
         <section class="screen" id="screen-shop" aria-label="Магазин">
@@ -510,6 +532,6 @@
             document.head.appendChild(bridge);
         })();
     </script>
-    <script type="module" src="js/game.js?v=93"></script>
+    <script type="module" src="js/game.js?v=96"></script>
 </body>
 </html>

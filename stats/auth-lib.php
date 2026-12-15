@@ -278,6 +278,20 @@ function mosaelia_merge_saves(?array $local, ?array $remote): array {
     $out["cleanRuns"] = $cleanRuns;
     $out["mute"] = !empty($local["mute"]);
     $out["seenHowto"] = !empty($local["seenHowto"]) || !empty($remote["seenHowto"]);
+    $advent = is_array($local["advent"] ?? null) ? $local["advent"] : [];
+    foreach ((array) ($remote["advent"] ?? []) as $id => $days) {
+        if (!is_string($id) || !is_array($days)) {
+            continue;
+        }
+        $prev = is_array($advent[$id] ?? null) ? $advent[$id] : [];
+        foreach ($days as $key => $value) {
+            if ($value) {
+                $prev[(string) $key] = 1;
+            }
+        }
+        $advent[$id] = $prev;
+    }
+    $out["advent"] = $advent;
     foreach (["shuffles", "undos", "wands", "extraTokens"] as $key) {
         $out[$key] = max((int) ($local[$key] ?? 0), (int) ($remote[$key] ?? 0));
     }

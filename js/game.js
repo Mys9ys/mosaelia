@@ -10,8 +10,18 @@ import {
     calendarPagerYears
 } from "./calendar-levels.js?v=5";
 import { daysInMonth, isoDay, mondayIndex, MONTHS_RU, moscowParts, octIndexForIso, todayIso } from "./calendar.js?v=60";
+import {
+    ADVENT_LENGTH,
+    ADVENT_REWARDS,
+    adventCurrent,
+    adventDateLabel,
+    adventDayState,
+    adventIso,
+    adventRewardText,
+    visibleAdvents
+} from "./advent.js?v=1";
 import { createPlatform } from "./platform/index.js";
-import { accountState, authAllowed, claimVkGroup, loadAuthProviders, logoutAccount, queueAccountSave, startLogin } from "./auth.js?v=2";
+import { accountState, authAllowed, claimVkGroup, loadAuthProviders, logoutAccount, queueAccountSave, startLogin } from "./auth.js?v=3";
 import { fetchLeaders, fetchRanks, fetchShopStats, guestId, track } from "./stats.js";
 
 const LEVELS = CAMPAIGN.concat(HW_LEVELS);
@@ -79,6 +89,7 @@ const ui = {
         howto: $("screen-howto"),
         gallery: $("screen-gallery"),
         bonus: $("screen-bonus"),
+        advent: $("screen-advent"),
         shop: $("screen-shop"),
         leaders: $("screen-leaders"),
         play: $("screen-play")
@@ -214,7 +225,8 @@ function defaultSave() {
         extraTokens: 0,
         shopBuyDate: "",
         shopBuys: {},
-        seenNews: ""
+        seenNews: "",
+        advent: {}
     };
 }
 
@@ -735,6 +747,7 @@ function showScreen(name) {
         state.calViewM = cur.m;
         renderCalendar();
     }
+    if (name === "advent") renderAdvent();
     if (name === "shop") {
         state.shopStats = null;
         void renderShop();
@@ -787,6 +800,31 @@ function renderMenu() {
     syncHalloweenUi();
     syncNewYearBanner();
     paintAuth();
+    syncAdventEntry();
+}
+
+function syncAdventEntry() {
+    const today = todayIso();
+    const list = visibleAdvents(today);
+    const show = list.length > 0;
+    const ready = list.some((advent) => {
+        const claims = adventClaims(advent.id);
+        for (let index = 0; index < ADVENT_LENGTH; index++) {
+            if (adventDayState(advent, index, Boolean(claims[index]), today) === "ready") return true;
+        }
+        return false;
+    });
+    for (const id of ["advent-gallery", "advent-cal"]) {
+        const btn = $(id);
+        if (!btn) continue;
+        btn.hidden = !show;
+        btn.classList.toggle("ready", ready);
+        btn.setAttribute("aria-label", ready ? "Адвент, есть подарок" : "Адвент");
+    }
+    for (const id of ["gallery-hud-pad", "cal-hud-pad"]) {
+        const pad = $(id);
+        if (pad) pad.hidden = show;
+    }
 }
 
 function paintAuth() {
@@ -2507,7 +2545,7 @@ $("auth-group")?.addEventListener("click", async () => {
         save.vkGroup = true;
         persist();
         renderMenu();
-        toast(`+${Number(data.coins) || 50} монет за группу`);
+        toast(`+${Number(data.coins) || 100} монет за группу`);
         return;
     }
     if (data?.already) {
@@ -2579,6 +2617,117 @@ $("gallery-btn").addEventListener("click", () => {
     showScreen("gallery");
 });
 $("gallery-back").addEventListener("click", () => showScreen("menu"));
+let adventViewId = "";
+
+function adventClaims(id) {
+    if (!save.advent || typeof save.advent !== "object") save.advent = {};
+    if (!save.advent[id] || typeof save.advent[id] !== "object") save.advent[id] = {};
+    return save.advent[id];
+}
+
+function renderAdvent() {
+    const today = todayIso();
+    const list = visibleAdvents(today);
+    if (!list.length) {
+        showScreen("menu");
+        return;
+    }
+    if (!list.some((advent) => advent.id === adventViewId)) {
+        adventViewId = (adventCurrent(today) || list[0]).id;
+    }
+    const advent = list.find((item) => item.id === adventViewId) || list[0];
+    const title = $("advent-title");
+    const lead = $("advent-lead");
+    if (title) title.textContent = advent.title;
+    if (lead) {
+        lead.textContent = today < advent.start
+            ? `Подарки с ${adventDateLabel(advent.start)}. Седьмой и четырнадцатый дни самые щедрые.`
+            : advent.lead;
+    }
+    const tabs = $("advent-tabs");
+    if (tabs) {
+        tabs.replaceChildren();
+        tabs.hidden = list.length < 2;
+        for (const item of list) {
+            const tab = document.createElement("button");
+            tab.type = "button";
+            tab.className = `advent-tab${item.id === advent.id ? " on" : ""}`;
+            tab.textContent = item.title;
+            tab.setAttribute("aria-pressed", item.id === advent.id ? "true" : "false");
+            tab.addEventListener("click", () => {
+                adventViewId = item.id;
+                renderAdvent();
+            });
+            tabs.appendChild(tab);
+        }
+    }
+    const grid = $("advent-grid");
+    if (!grid) return;
+    const claims = adventClaims(advent.id);
+    grid.replaceChildren();
+    for (let index = 0; index < ADVENT_LENGTH; index++) {
+        const iso = adventIso(advent.start, index);
+        const reward = ADVENT_REWARDS[index];
+        const st = adventDayState(advent, index, Boolean(claims[index]), today);
+        const peak = index === 6 || index === 13;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `advent-day ${st}${peak ? " peak" : ""}`;
+        btn.disabled = st === "future" || st === "claimed";
+        const n = document.createElement("span");
+        n.className = "advent-n";
+        n.textContent = String(index + 1);
+        const date = document.createElement("span");
+        date.className = "advent-date";
+        date.textContent = adventDateLabel(iso);
+        const mark = document.createElement("span");
+        mark.className = "advent-mark";
+        mark.textContent = st === "claimed" ? "готово" : (st === "missed" ? "ролик" : adventRewardText(reward));
+        const action = st === "ready" ? "забрать" : (st === "missed" ? "открыть за ролик" : (st === "claimed" ? "получено" : "позже"));
+        btn.setAttribute("aria-label", `День ${index + 1}, ${adventDateLabel(iso)}, ${adventRewardText(reward)}, ${action}`);
+        btn.append(n, date, mark);
+        if (st === "ready" || st === "missed") btn.addEventListener("click", () => claimAdventDay(advent, index));
+        grid.appendChild(btn);
+    }
+}
+
+function grantAdventReward(reward) {
+    if (reward.coins) save.coins += reward.coins;
+    for (const key of ["shuffles", "undos", "wands", "extraTokens"]) {
+        if (!reward[key]) continue;
+        save[key] = Math.min(BOOSTER_STOCK_MAX, (Number(save[key]) || 0) + Number(reward[key]));
+    }
+}
+
+async function claimAdventDay(advent, index) {
+    if (busy) return;
+    const claims = adventClaims(advent.id);
+    const st = adventDayState(advent, index, Boolean(claims[index]), todayIso());
+    if (st === "claimed" || st === "future") return;
+    busy = true;
+    try {
+        if (st === "missed") {
+            const ok = await runAd("rewarded");
+            if (!ok) {
+                toast("Ролик не показался — день пока закрыт");
+                return;
+            }
+        }
+        if (claims[index]) return;
+        grantAdventReward(ADVENT_REWARDS[index]);
+        claims[index] = 1;
+        persist();
+        renderAdvent();
+        toast(`+${adventRewardText(ADVENT_REWARDS[index])}`);
+    } finally {
+        busy = false;
+    }
+}
+
+for (const id of ["advent-gallery", "advent-cal"]) {
+    $(id)?.addEventListener("click", () => showScreen("advent"));
+}
+$("advent-back")?.addEventListener("click", () => showScreen("menu"));
 $("bonus-btn").addEventListener("click", () => showScreen("bonus"));
 $("bonus-back").addEventListener("click", () => showScreen("menu"));
 $("gallery-page-1").addEventListener("click", () => {

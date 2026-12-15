@@ -87,5 +87,5 @@ if ($upd->rowCount() < 1) {
 echo json_encode([
     "ok" => 1,
     "granted" => 1,
-    "coins" => 50,
+    "coins" => 100,
 ], JSON_UNESCAPED_UNICODE);

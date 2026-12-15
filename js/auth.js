@@ -100,8 +100,22 @@ function mergeSaves(local, remote) {
         shuffles: Math.max(Number(local.shuffles) || 0, Number(remote.shuffles) || 0),
         undos: Math.max(Number(local.undos) || 0, Number(remote.undos) || 0),
         wands: Math.max(Number(local.wands) || 0, Number(remote.wands) || 0),
-        extraTokens: Math.max(Number(local.extraTokens) || 0, Number(remote.extraTokens) || 0)
+        extraTokens: Math.max(Number(local.extraTokens) || 0, Number(remote.extraTokens) || 0),
+        advent: mergeAdvent(local.advent, remote.advent)
     };
+}
+
+function mergeAdvent(local, remote) {
+    const out = { ...(local && typeof local === "object" ? local : {}) };
+    for (const [id, days] of Object.entries(remote && typeof remote === "object" ? remote : {})) {
+        if (!days || typeof days !== "object") continue;
+        const prev = { ...(out[id] && typeof out[id] === "object" ? out[id] : {}) };
+        for (const [key, value] of Object.entries(days)) {
+            if (value) prev[key] = 1;
+        }
+        out[id] = prev;
+    }
+    return out;
 }
 
 export async function pullAccount(local) {
