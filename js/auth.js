@@ -173,18 +173,26 @@ export function startLogin(provider) {
     location.href = url.href;
 }
 
-export async function claimVkGroup() {
-    const res = await fetch(authUrl("auth-group.php"), {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            id: guestId(),
-            vk_query: location.search || ""
-        })
-    });
-    if (!res.ok) return { ok: false };
-    return res.json();
+export async function claimVkGroup(extra = {}) {
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = setTimeout(() => ctrl && ctrl.abort(), 12000);
+    try {
+        const res = await fetch(authUrl("auth-group.php"), {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                id: guestId(),
+                vk_query: location.search || "",
+                vk_token: String(extra.token || "")
+            }),
+            signal: ctrl ? ctrl.signal : undefined
+        });
+        if (!res.ok) return { ok: false };
+        return await res.json();
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 export async function logoutAccount() {

@@ -31,17 +31,23 @@ if (!is_array($data)) {
 $player = mosaelia_session_player();
 $playerId = (string) ($player["id"] ?? "");
 $vkId = (string) ($player["vk_user_id"] ?? "");
+$fromSession = $vkId !== "";
 
+if ($vkId === "") {
+    $vkId = mosaelia_vk_token_user((string) ($data["vk_token"] ?? ""));
+}
 if ($vkId === "") {
     $vkId = mosaelia_vk_launch_user(
         (string) ($data["vk_query"] ?? ""),
         $group["client_secret"],
         $group["client_id"]
     );
-    if ($vkId === "") {
-        echo json_encode(["ok" => 0, "error" => "vk"], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
+}
+if ($vkId === "") {
+    echo json_encode(["ok" => 0, "error" => "vk"], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+if (!$fromSession) {
     $guest = mosaelia_auth_guest_id((string) ($data["id"] ?? ""));
     $owned = $pdo->prepare("SELECT vk_user_id FROM players WHERE id = ?");
     $owned->execute([$guest]);

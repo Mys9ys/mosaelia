@@ -168,10 +168,29 @@ export function createVk() {
             const id = Number(groupId);
             if (!id) return false;
             try {
-                const res = await bridge.send("VKWebAppJoinGroup", { group_id: id });
+                const res = await withTimeout(
+                    bridge.send("VKWebAppJoinGroup", { group_id: id }),
+                    8000,
+                    "VKWebAppJoinGroup"
+                );
                 return Boolean(res?.result);
             } catch {
                 return false;
+            }
+        },
+        async userToken() {
+            if (!bridge) return "";
+            const appId = Number(new URLSearchParams(location.search).get("vk_app_id") || 0);
+            if (!appId) return "";
+            try {
+                const res = await withTimeout(
+                    bridge.send("VKWebAppGetAuthToken", { app_id: appId, scope: "" }),
+                    8000,
+                    "VKWebAppGetAuthToken"
+                );
+                return String(res?.access_token || "");
+            } catch {
+                return "";
             }
         },
         async share(text) {

@@ -133,6 +133,22 @@ function mosaelia_vk_is_member(string $groupId, string $userId, string $token): 
     return (int) $response === 1;
 }
 
+function mosaelia_vk_token_user(string $token): string {
+    $token = trim($token);
+    if ($token === "" || strlen($token) > 400 || preg_match("/\s/", $token)) {
+        return "";
+    }
+    $json = mosaelia_http_get("https://api.vk.com/method/users.get?" . http_build_query([
+        "access_token" => $token,
+        "v" => "5.199",
+    ]), []);
+    if (isset($json["error"])) {
+        return "";
+    }
+    $id = $json["response"][0]["id"] ?? "";
+    return substr(preg_replace("/[^0-9]/", "", (string) $id), 0, 32);
+}
+
 function mosaelia_cookie(string $name, string $value, int $ttl): void {
     $secure = !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off";
     setcookie($name, $value, [

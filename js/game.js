@@ -21,8 +21,8 @@ import {
     adventRewardText,
     visibleAdvents
 } from "./advent.js?v=4";
-import { createPlatform } from "./platform/index.js?v=103";
-import { accountState, authAllowed, claimVkGroup, loadAuthProviders, logoutAccount, queueAccountSave, startLogin } from "./auth.js?v=103";
+import { createPlatform } from "./platform/index.js?v=105";
+import { accountState, authAllowed, claimVkGroup, loadAuthProviders, logoutAccount, queueAccountSave, startLogin } from "./auth.js?v=105";
 import { fetchLeaders, fetchRanks, fetchShopStats, guestId, track } from "./stats.js?v=103";
 
 const LEVELS = CAMPAIGN.concat(HW_LEVELS);
@@ -82,7 +82,7 @@ const platform = await Promise.race([
     })
 ]).catch(async (err) => {
     console.warn("Платформа не ответила, открываю локальную копию", err);
-    const { createStub } = await import("./platform/stub.js?v=103");
+    const { createStub } = await import("./platform/stub.js?v=105");
     const fallback = createStub();
     await fallback.init();
     return fallback;
@@ -1168,11 +1168,11 @@ function beep(freq, dur = 0.08, type = "sine", gain = 0.04) {
     }
 }
 
-function toast(text) {
+function toast(text, ms = 1600) {
     ui.toast.textContent = text;
     ui.toast.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => ui.toast.classList.remove("show"), 1600);
+    toastTimer = setTimeout(() => ui.toast.classList.remove("show"), ms);
 }
 
 function topMatch(pile) {
@@ -2539,15 +2539,29 @@ $("leaders-btn").addEventListener("click", () => showScreen("leaders"));
 $("auth-vk")?.addEventListener("click", () => startLogin("vk"));
 $("auth-ya")?.addEventListener("click", () => startLogin("yandex"));
 $("auth-group")?.addEventListener("click", async () => {
+    const btn = $("auth-group");
+    if (btn?.disabled) return;
+    if (btn) btn.disabled = true;
+    toast("Проверяю группу…", 8000);
     const { providers } = accountState();
-    if (platform.id === "vk") await platform.joinGroup?.(providers.groupId);
-    let data = null;
     try {
-        data = await claimVkGroup();
-    } catch {
-        data = null;
-    }
-    if (data?.granted) {
+        let token = "";
+        if (platform.id === "vk") token = (await platform.userToken?.()) || "";
+        let data = null;
+        try {
+            data = await claimVkGroup({ token });
+        } catch {
+            data = null;
+        }
+        if (data && data.member === 0 && platform.id === "vk") {
+            await platform.joinGroup?.(providers.groupId);
+            try {
+                data = await claimVkGroup({ token });
+            } catch {
+                data = null;
+            }
+        }
+        if (data?.granted) {
         save.coins += Number(data.coins) || 0;
         save.vkGroup = true;
         persist();
@@ -2569,7 +2583,10 @@ $("auth-group")?.addEventListener("click", async () => {
         }
         return;
     }
-    toast("Не удалось проверить подписку");
+        toast("Не удалось проверить подписку");
+    } finally {
+        if (btn && !save.vkGroup) btn.disabled = false;
+    }
 });
 $("auth-out")?.addEventListener("click", async () => {
     await logoutAccount();
