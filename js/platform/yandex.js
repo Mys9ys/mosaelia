@@ -1,4 +1,4 @@
-import { bindVisibility, placeholderAd, readLocal, writeLocal } from "./local.js";
+import { bindVisibility, placeholderAd, readLocal, writeLocal } from "./local.js?v=103";
 
 export function createYandex() {
     let ysdk = null;

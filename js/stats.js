@@ -1,4 +1,4 @@
-import { STATS_TOKEN, STATS_URL } from "./stats-config.js";
+import { STATS_TOKEN, STATS_URL } from "./stats-config.js?v=103";
 
 const ID_KEY = "mosaelia-aid";
 

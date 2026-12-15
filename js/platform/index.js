@@ -18,18 +18,18 @@ export function detectPlatform() {
 export async function createPlatform() {
     const id = detectPlatform();
     if (id === "yandex") {
-        const { createYandex } = await import("./yandex.js");
+        const { createYandex } = await import("./yandex.js?v=103");
         const platform = createYandex();
         await platform.init();
         return platform;
     }
     if (id === "vk") {
-        const { createVk } = await import("./vk.js");
+        const { createVk } = await import("./vk.js?v=103");
         const platform = createVk();
         await platform.init();
         return platform;
     }
-    const { createStub } = await import("./stub.js");
+    const { createStub } = await import("./stub.js?v=103");
     const platform = createStub();
     await platform.init();
     return platform;

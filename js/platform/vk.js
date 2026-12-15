@@ -1,4 +1,4 @@
-import { bindVisibility, loadScript, placeholderAd, readLocal, withTimeout, writeLocal } from "./local.js";
+import { bindVisibility, loadScript, placeholderAd, readLocal, withTimeout, writeLocal } from "./local.js?v=103";
 
 const STORAGE_KEY = "mosaelia";
 const SDK_SRC = new URL("../vendor/vk-bridge.min.js", import.meta.url).href;

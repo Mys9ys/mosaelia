@@ -4,6 +4,16 @@ export const ADVENT_LENGTH = 14;
 const PREVIEW_DAYS = 3;
 const CATCHUP_DAYS = 14;
 
+export const ADVENT_CHESTS = [
+    "advent-chest-wood.jpg",
+    "advent-chest-peach.jpg",
+    "advent-chest-silver.jpg",
+    "advent-chest-rose.jpg",
+    "advent-chest-emerald.jpg",
+    "advent-chest-ruby.jpg",
+    "advent-chest-gold.jpg"
+];
+
 export const ADVENT_REWARDS = [
     { coins: 25 },
     { shuffles: 1 },
@@ -25,13 +35,13 @@ export const ADVENTS = [
     {
         id: "dec2026",
         title: "К новому году",
-        lead: "До 31 декабря. Зайди в свой день и забери приз. Пропущенный день откроется за ролик.",
+        lead: "До 31 декабря. Нажми на окошко — увидишь приз. Свой день забирается сразу, пропущенный откроется за ролик.",
         start: "2026-12-18"
     },
     {
         id: "jan2027",
         title: "Рождество",
-        lead: "С 1 по 14 января. Седьмой день — Рождество, четырнадцатый — ещё щедрее.",
+        lead: "С 1 по 14 января. Нажми на окошко — увидишь приз. Седьмой день — Рождество, четырнадцатый — ещё щедрее.",
         start: "2027-01-01"
     }
 ];

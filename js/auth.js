@@ -1,5 +1,5 @@
-import { guestId, setGuestId } from "./stats.js";
-import { writeLocal } from "./platform/local.js";
+import { guestId, setGuestId } from "./stats.js?v=103";
+import { writeLocal } from "./platform/local.js?v=103";
 
 let session = null;
 let providers = { vk: false, yandex: false, group: false, groupApp: false, groupId: "" };
@@ -46,7 +46,13 @@ export async function loadAuthProviders() {
         return;
     }
     try {
-        const res = await fetch(authUrl("auth-config.php"), { credentials: "include" });
+        const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = setTimeout(() => ctrl && ctrl.abort(), 8000);
+        const res = await fetch(authUrl("auth-config.php"), {
+            credentials: "include",
+            signal: ctrl ? ctrl.signal : undefined
+        });
+        clearTimeout(timer);
         if (!res.ok) return;
         const data = await res.json();
         providers = {

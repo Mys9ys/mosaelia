@@ -1,4 +1,4 @@
-import { APP_VERSION_SHORT } from "./version.js";
+import { APP_VERSION_SHORT } from "./version.js?v=5";
 import { COLORS, LEVELS as CAMPAIGN, tilesFor } from "./levels.js?v=59";
 import { FRAMES } from "./frames.js?v=59";
 import { HW_LEVELS } from "./halloween.js?v=59";
@@ -11,6 +11,7 @@ import {
 } from "./calendar-levels.js?v=5";
 import { daysInMonth, isoDay, mondayIndex, MONTHS_RU, moscowParts, octIndexForIso, todayIso } from "./calendar.js?v=60";
 import {
+    ADVENT_CHESTS,
     ADVENT_LENGTH,
     ADVENT_REWARDS,
     adventCurrent,
@@ -19,10 +20,10 @@ import {
     adventIso,
     adventRewardText,
     visibleAdvents
-} from "./advent.js?v=1";
-import { createPlatform } from "./platform/index.js";
-import { accountState, authAllowed, claimVkGroup, loadAuthProviders, logoutAccount, queueAccountSave, startLogin } from "./auth.js?v=3";
-import { fetchLeaders, fetchRanks, fetchShopStats, guestId, track } from "./stats.js";
+} from "./advent.js?v=4";
+import { createPlatform } from "./platform/index.js?v=103";
+import { accountState, authAllowed, claimVkGroup, loadAuthProviders, logoutAccount, queueAccountSave, startLogin } from "./auth.js?v=103";
+import { fetchLeaders, fetchRanks, fetchShopStats, guestId, track } from "./stats.js?v=103";
 
 const LEVELS = CAMPAIGN.concat(HW_LEVELS);
 
@@ -51,12 +52,7 @@ const SHOP_BOOSTER = {
     extraTokens: { label: "Слот", price: 55, max: 3 }
 };
 const SHOP_CHEST_ART = [
-    "shop-chest.svg",
-    "shop-chest-gold.svg",
-    "shop-chest-crystal.svg",
-    "shop-chest-ruby.svg",
-    "shop-chest-emerald.svg",
-    "shop-chest-silver.svg"
+    "shop-chest.jpg"
 ];
 const SHOP_BOOSTER_CLASS = {
     shuffles: "booster-shuffle",
@@ -65,7 +61,7 @@ const SHOP_BOOSTER_CLASS = {
     extraTokens: "booster-extra"
 };
 
-const SHOP_CHEST_ART_V = 68;
+const SHOP_CHEST_ART_V = 69;
 
 function shopChestArtSrc() {
     const iso = todayIso();
@@ -74,12 +70,23 @@ function shopChestArtSrc() {
     const file = SHOP_CHEST_ART[Math.abs(h) % SHOP_CHEST_ART.length];
     return `img/${file}?v=${SHOP_CHEST_ART_V}`;
 }
-const NEWS_ID = "2026-10-15-v4";
-const NEWS_PAGE_COUNT = 2;
+const NEWS_ID = "2026-12-15-advent";
+const NEWS_PAGE_COUNT = 3;
 const HINT = "Выложи плитки в канавки. Три одинаковых сверху — в рамку";
 
 window.__mosBoot?.prog(72, "Платформа…");
-const platform = await createPlatform();
+const platform = await Promise.race([
+    createPlatform(),
+    new Promise((_, reject) => {
+        setTimeout(() => reject(new Error("platform")), 20000);
+    })
+]).catch(async (err) => {
+    console.warn("Платформа не ответила, открываю локальную копию", err);
+    const { createStub } = await import("./platform/stub.js?v=103");
+    const fallback = createStub();
+    await fallback.init();
+    return fallback;
+});
 
 const $ = (id) => document.getElementById(id);
 
@@ -590,7 +597,7 @@ function recordShopBuy(key, spent = 0) {
 
 function syncChestArtImages() {
     const src = shopChestArtSrc();
-    const fallback = `img/shop-chest.svg?v=${SHOP_CHEST_ART_V}`;
+    const fallback = `img/shop-chest.jpg?v=${SHOP_CHEST_ART_V}`;
     document.querySelectorAll(".shop-chest-img, .leaders-chest-ico").forEach((img) => {
         img.src = src;
         img.onerror = () => {
@@ -2618,6 +2625,15 @@ $("gallery-btn").addEventListener("click", () => {
 });
 $("gallery-back").addEventListener("click", () => showScreen("menu"));
 let adventViewId = "";
+let adventOpen = null;
+
+function adventClock() {
+    const host = location.hostname;
+    const local = host === "127.0.0.1" || host === "localhost" || host.endsWith(".loc");
+    const q = new URLSearchParams(location.search).get("advent");
+    if (local && /^\d{4}-\d{2}-\d{2}$/.test(q || "")) return q;
+    return todayIso();
+}
 
 function adventClaims(id) {
     if (!save.advent || typeof save.advent !== "object") save.advent = {};
@@ -2626,7 +2642,7 @@ function adventClaims(id) {
 }
 
 function renderAdvent() {
-    const today = todayIso();
+    const today = adventClock();
     const list = visibleAdvents(today);
     if (!list.length) {
         showScreen("menu");
@@ -2666,27 +2682,32 @@ function renderAdvent() {
     const claims = adventClaims(advent.id);
     grid.replaceChildren();
     for (let index = 0; index < ADVENT_LENGTH; index++) {
-        const iso = adventIso(advent.start, index);
         const reward = ADVENT_REWARDS[index];
         const st = adventDayState(advent, index, Boolean(claims[index]), today);
-        const peak = index === 6 || index === 13;
+        const prize = adventRewardText(reward);
+        const dayNum = Number(adventIso(advent.start, index).slice(8));
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `advent-day ${st}${peak ? " peak" : ""}`;
-        btn.disabled = st === "future" || st === "claimed";
-        const n = document.createElement("span");
-        n.className = "advent-n";
-        n.textContent = String(index + 1);
+        btn.className = `advent-day ${st}${index === 6 || index === 13 ? " peak" : ""}`;
+        const img = document.createElement("img");
+        img.src = `img/${ADVENT_CHESTS[index % ADVENT_CHESTS.length]}`;
+        img.alt = "";
         const date = document.createElement("span");
         date.className = "advent-date";
-        date.textContent = adventDateLabel(iso);
-        const mark = document.createElement("span");
-        mark.className = "advent-mark";
-        mark.textContent = st === "claimed" ? "готово" : (st === "missed" ? "ролик" : adventRewardText(reward));
+        date.textContent = String(dayNum);
+        const seq = document.createElement("span");
+        seq.className = "advent-seq";
+        seq.textContent = String(index + 1);
         const action = st === "ready" ? "забрать" : (st === "missed" ? "открыть за ролик" : (st === "claimed" ? "получено" : "позже"));
-        btn.setAttribute("aria-label", `День ${index + 1}, ${adventDateLabel(iso)}, ${adventRewardText(reward)}, ${action}`);
-        btn.append(n, date, mark);
-        if (st === "ready" || st === "missed") btn.addEventListener("click", () => claimAdventDay(advent, index));
+        btn.setAttribute("aria-label", `${dayNum}, ${prize}, ${action}`);
+        btn.append(img, date, seq);
+        if (st === "missed") {
+            const mark = document.createElement("span");
+            mark.className = "advent-miss";
+            mark.textContent = "ролик";
+            btn.appendChild(mark);
+        }
+        btn.addEventListener("click", () => openAdventWindow(advent, index));
         grid.appendChild(btn);
     }
 }
@@ -2699,26 +2720,67 @@ function grantAdventReward(reward) {
     }
 }
 
-async function claimAdventDay(advent, index) {
-    if (busy) return;
+function closeAdventWindow() {
+    const pop = $("advent-pop");
+    if (pop) pop.hidden = true;
+    adventOpen = null;
+}
+
+function openAdventWindow(advent, index) {
+    const today = adventClock();
     const claims = adventClaims(advent.id);
-    const st = adventDayState(advent, index, Boolean(claims[index]), todayIso());
-    if (st === "claimed" || st === "future") return;
+    const st = adventDayState(advent, index, Boolean(claims[index]), today);
+    const reward = ADVENT_REWARDS[index];
+    const dayNum = Number(adventIso(advent.start, index).slice(8));
+    const iso = adventIso(advent.start, index);
+    const month = iso.slice(5, 7) === "01" ? "января" : "декабря";
+    $("advent-pop-seq").textContent = String(index + 1);
+    $("advent-pop-date").textContent = String(dayNum);
+    $("advent-pop-month").textContent = month;
+    $("advent-pop-chest").src = `img/${ADVENT_CHESTS[index % ADVENT_CHESTS.length]}`;
+    $("advent-pop-prize").textContent = adventRewardText(reward);
+    const note = $("advent-pop-note");
+    const claim = $("advent-pop-claim");
+    if (st === "future") {
+        note.textContent = "Это окошко откроется в свой день.";
+        claim.hidden = true;
+    } else if (st === "claimed") {
+        note.textContent = "Этот подарок уже у тебя.";
+        claim.hidden = true;
+    } else if (st === "missed") {
+        note.textContent = "День пропущен. Окошко откроется за ролик.";
+        claim.hidden = false;
+        claim.textContent = "Открыть за ролик";
+    } else {
+        note.textContent = "Можно забрать сейчас.";
+        claim.hidden = false;
+        claim.textContent = "Забрать";
+    }
+    adventOpen = { advent, index };
+    $("advent-pop").hidden = false;
+}
+
+async function claimAdventDay(advent, index) {
+    if (busy) return false;
+    const claims = adventClaims(advent.id);
+    const st = adventDayState(advent, index, Boolean(claims[index]), adventClock());
+    if (st === "claimed" || st === "future") return false;
     busy = true;
     try {
         if (st === "missed") {
             const ok = await runAd("rewarded");
             if (!ok) {
                 toast("Ролик не показался — день пока закрыт");
-                return;
+                return false;
             }
         }
-        if (claims[index]) return;
+        if (claims[index]) return false;
         grantAdventReward(ADVENT_REWARDS[index]);
         claims[index] = 1;
         persist();
         renderAdvent();
         toast(`+${adventRewardText(ADVENT_REWARDS[index])}`);
+        return true;
     } finally {
         busy = false;
     }
@@ -2727,7 +2789,17 @@ async function claimAdventDay(advent, index) {
 for (const id of ["advent-gallery", "advent-cal"]) {
     $(id)?.addEventListener("click", () => showScreen("advent"));
 }
-$("advent-back")?.addEventListener("click", () => showScreen("menu"));
+$("advent-back")?.addEventListener("click", () => {
+    closeAdventWindow();
+    showScreen("menu");
+});
+$("advent-pop-close")?.addEventListener("click", closeAdventWindow);
+$("advent-pop-back")?.addEventListener("click", closeAdventWindow);
+$("advent-pop-claim")?.addEventListener("click", async () => {
+    if (!adventOpen) return;
+    const ok = await claimAdventDay(adventOpen.advent, adventOpen.index);
+    if (ok) closeAdventWindow();
+});
 $("bonus-btn").addEventListener("click", () => showScreen("bonus"));
 $("bonus-back").addEventListener("click", () => showScreen("menu"));
 $("gallery-page-1").addEventListener("click", () => {

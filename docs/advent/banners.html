@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Адвент — карточки для группы</title>
+<style>
+  body { margin: 0; background: #f3e6d4; font-family: system-ui, sans-serif; color: #3a2a22; }
+  h1 { position: relative; z-index: 1; font-weight: 700; text-align: center; padding: 28px 16px 0; font-size: 28px; }
+  p.note { position: relative; z-index: 1; text-align: center; max-width: 420px; margin: 10px auto 24px; padding: 8px 14px; border-radius: 14px; background: rgba(255, 248, 238, 0.94); font-size: 14px; color: #5c4636; }
+  .sheet { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 22px; justify-content: center; padding: 0 16px 48px; }
+  body::before { content: ""; position: fixed; inset: 0; background: url("../../img/advent-wallpaper.jpg") repeat; background-size: 560px; opacity: 0.45; pointer-events: none; }
+  .card { position: relative; width: 360px; overflow: hidden; border-radius: 28px; background: #f3e6d4; box-shadow: 0 12px 28px rgba(90, 50, 20, 0.16); }
+  .paper { position: absolute; inset: 0; background: url("../../img/advent-wallpaper.jpg") repeat; background-size: 560px; opacity: 0.45; pointer-events: none; }
+  .face { position: relative; z-index: 1; padding: 16px 18px 18px; text-align: center; }
+  .garland { display: flex; justify-content: space-between; align-items: center; margin: 0 6px 14px; background: linear-gradient(#c4a06a, #c4a06a) center / 100% 1px no-repeat; }
+  .garland img { width: 46px; height: 46px; object-fit: cover; border-radius: 50%; background: #f6efe4; box-shadow: 0 3px 8px rgba(90, 50, 20, 0.16); }
+  .garland .candy { transform: rotate(14deg); }
+  .window { position: relative; box-sizing: border-box; width: 220px; height: 220px; margin: 0 auto; padding: 8px; border-radius: 18px; background: linear-gradient(180deg, #fff8ee, #f0ddc4); box-shadow: inset 0 0 0 3px #8d6230; }
+  .peak .window { box-shadow: inset 0 0 0 3px #c9a46a; }
+  img.chest { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; border-radius: 12px; background: #f6efe4; }
+  .date { position: absolute; left: 16px; bottom: 14px; font-size: 28px; font-weight: 800; line-height: 1; color: #3a2a22; text-shadow: 0 1px 0 #fff8ee, 0 0 8px #fff8ee; }
+  .seq { position: absolute; top: 14px; right: 16px; font-size: 13px; font-weight: 700; color: #b3a394; text-shadow: 0 1px 0 #fff8ee; }
+  .kicker { margin: 10px 0 0; letter-spacing: 0.14em; text-transform: uppercase; font-size: 12px; font-weight: 800; color: #a85a48; }
+  .copy { margin-top: 10px; padding: 10px 12px 12px; border-radius: 16px; background: rgba(255, 248, 238, 0.94); }
+  .reward { margin: 0 0 4px; font-weight: 800; font-size: 18px; }
+  .wish { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 16px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<h1>Окошки адвента</h1>
+<p class="note">28 карточек для постов в 10:00. У седьмого и четырнадцатого дня золотая рамка окошка.</p>
+<div class="sheet">
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-wood.jpg" alt="">
+      <span class="date">18</span>
+      <span class="seq">1</span>
+    </div>
+    <p class="kicker">декабря</p>
+    <div class="copy">
+      <p class="reward">25 монет</p>
+      <p class="wish">До нового года две недели. В первом окошке уже горит огонёк.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-peach.jpg" alt="">
+      <span class="date">19</span>
+      <span class="seq">2</span>
+    </div>
+    <p class="kicker">декабря</p>
+    <div class="copy">
+      <p class="reward">перемешать</p>
+      <p class="wish">Перемешай вечер, как колоду: лишнее вниз, тёплое наверх.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-silver.jpg" alt="">
+      <span class="date">20</span>
+      <span class="seq">3</span>
+    </div>
+    <p class="kicker">декабря</p>
+    <div class="copy">
+      <p class="reward">30 монет</p>
+      <p class="wish">За окном темнеет рано. В сундуке как раз на чай и на картину.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-rose.jpg" alt="">
+      <span class="date">21</span>
+      <span class="seq">4</span>
+    </div>
+    <p class="kicker">декабря</p>
+    <div class="copy">
+      <p class="reward">отмена</p>
+      <p class="wish">Самый короткий день года. Один ход можно отменить, суету тоже.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-emerald.jpg" alt="">
+      <span class="date">22</span>
+      <span class="seq">5</span>
+    </div>
+    <p class="kicker">декабря</p>
+    <div class="copy">
+      <p class="reward">40 монет</p>
+      <p class="wish">Гирлянду можно не снимать. Сорок монет уже лежат в окошке.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-ruby.jpg" alt="">
+      <span class="date">23</span>
+      <span class="seq">6</span>
+    </div>
+    <p class="kicker">декабря</p>
+    <div class="copy">
+      <p class="reward">20 монет и перемешать</p>
+      <p class="wish">Завтра щедрый день. Сегодня в сундуке монеты и перемешивание.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card peak">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-gold.jpg" alt="">
+      <span class="date">24</span>
+      <span class="seq">7</span>
+    </div>
+    <p class="kicker">декабря</p>
+    <div class="copy">
+      <p class="reward">120 монет, палочка и слот</p>
+      <p class="wish">Седьмой день. Этот сундук самый полный на первой неделе.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-wood.jpg" alt="">
+      <span class="date">25</span>
+      <span class="seq">8</span>
+    </div>
+    <p class="kicker">декабря</p>
+    <div class="copy">
+      <p class="reward">30 монет</p>
+      <p class="wish">Неделя подарков не кончилась. Окошко снова деревянное, приз новый.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-peach.jpg" alt="">
+      <span class="date">26</span>
+      <span class="seq">9</span>
+    </div>
+    <p class="kicker">декабря</p>
+    <div class="copy">
+      <p class="reward">отмена</p>
+      <p class="wish">Между ёлкой и оливье остался один тихий ход.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-silver.jpg" alt="">
+      <span class="date">27</span>
+      <span class="seq">10</span>
+    </div>
+    <p class="kicker">декабря</p>
+    <div class="copy">
+      <p class="reward">40 монет</p>
+      <p class="wish">В окне уже ночь, в игре ещё светло.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-rose.jpg" alt="">
+      <span class="date">28</span>
+      <span class="seq">11</span>
+    </div>
+    <p class="kicker">декабря</p>
+    <div class="copy">
+      <p class="reward">перемешать</p>
+      <p class="wish">До главного тоста три дня. В сундуке снова тёплый цвет.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-emerald.jpg" alt="">
+      <span class="date">29</span>
+      <span class="seq">12</span>
+    </div>
+    <p class="kicker">декабря</p>
+    <div class="copy">
+      <p class="reward">50 монет</p>
+      <p class="wish">Пахнет мандаринами. В окошке пятьдесят монет.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-ruby.jpg" alt="">
+      <span class="date">30</span>
+      <span class="seq">13</span>
+    </div>
+    <p class="kicker">декабря</p>
+    <div class="copy">
+      <p class="reward">палочка</p>
+      <p class="wish">Завтра полночь. Сегодня в сундуке палочка.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card peak">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-gold.jpg" alt="">
+      <span class="date">31</span>
+      <span class="seq">14</span>
+    </div>
+    <p class="kicker">декабря</p>
+    <div class="copy">
+      <p class="reward">180 монет, перемешать, отмена, палочка и слот</p>
+      <p class="wish">Последний день года. Золотой сундук собран до краёв.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-wood.jpg" alt="">
+      <span class="date">1</span>
+      <span class="seq">1</span>
+    </div>
+    <p class="kicker">января</p>
+    <div class="copy">
+      <p class="reward">25 монет</p>
+      <p class="wish">С Новым годом. Первое окошко года уже открыто.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-peach.jpg" alt="">
+      <span class="date">2</span>
+      <span class="seq">2</span>
+    </div>
+    <p class="kicker">января</p>
+    <div class="copy">
+      <p class="reward">перемешать</p>
+      <p class="wish">Каникулы только начались. Колоду можно перемешать не спеша.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-silver.jpg" alt="">
+      <span class="date">3</span>
+      <span class="seq">3</span>
+    </div>
+    <p class="kicker">января</p>
+    <div class="copy">
+      <p class="reward">30 монет</p>
+      <p class="wish">Третий день января тихий. Сундук тоже не торопится.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-rose.jpg" alt="">
+      <span class="date">4</span>
+      <span class="seq">4</span>
+    </div>
+    <p class="kicker">января</p>
+    <div class="copy">
+      <p class="reward">отмена</p>
+      <p class="wish">Праздники ещё длятся. Спешку можно отменить.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-emerald.jpg" alt="">
+      <span class="date">5</span>
+      <span class="seq">5</span>
+    </div>
+    <p class="kicker">января</p>
+    <div class="copy">
+      <p class="reward">40 монет</p>
+      <p class="wish">До Рождества два дня. В окошке сорок монет.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-ruby.jpg" alt="">
+      <span class="date">6</span>
+      <span class="seq">6</span>
+    </div>
+    <p class="kicker">января</p>
+    <div class="copy">
+      <p class="reward">20 монет и перемешать</p>
+      <p class="wish">Сочельник. Завтра самый светлый сундук этой недели.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card peak">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-gold.jpg" alt="">
+      <span class="date">7</span>
+      <span class="seq">7</span>
+    </div>
+    <p class="kicker">января</p>
+    <div class="copy">
+      <p class="reward">120 монет, палочка и слот</p>
+      <p class="wish">Рождество. Седьмой день, и сундук снова самый щедрый.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-wood.jpg" alt="">
+      <span class="date">8</span>
+      <span class="seq">8</span>
+    </div>
+    <p class="kicker">января</p>
+    <div class="copy">
+      <p class="reward">30 монет</p>
+      <p class="wish">Святки начались. Деревянное окошко открывается по второму кругу.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-peach.jpg" alt="">
+      <span class="date">9</span>
+      <span class="seq">9</span>
+    </div>
+    <p class="kicker">января</p>
+    <div class="copy">
+      <p class="reward">отмена</p>
+      <p class="wish">Снег за окном, в копилке ещё тридцать монет.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-silver.jpg" alt="">
+      <span class="date">10</span>
+      <span class="seq">10</span>
+    </div>
+    <p class="kicker">января</p>
+    <div class="copy">
+      <p class="reward">40 монет</p>
+      <p class="wish">До финала четыре окошка. Серебро снова на месте.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-rose.jpg" alt="">
+      <span class="date">11</span>
+      <span class="seq">11</span>
+    </div>
+    <p class="kicker">января</p>
+    <div class="copy">
+      <p class="reward">перемешать</p>
+      <p class="wish">Перемешай колоду и планы на вечер.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-emerald.jpg" alt="">
+      <span class="date">12</span>
+      <span class="seq">12</span>
+    </div>
+    <p class="kicker">января</p>
+    <div class="copy">
+      <p class="reward">50 монет</p>
+      <p class="wish">Зима в самом мягком месте. Пятьдесят монет ждут в окошке.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-ruby.jpg" alt="">
+      <span class="date">13</span>
+      <span class="seq">13</span>
+    </div>
+    <p class="kicker">января</p>
+    <div class="copy">
+      <p class="reward">палочка</p>
+      <p class="wish">Завтра последнее окошко. Сегодня палочка.</p>
+    </div>
+  </div>
+</article>
+
+<article class="card peak">
+  <div class="paper"></div>
+  <div class="face">
+    <div class="garland">
+      <img src="../../img/advent-snow.jpg" alt="">
+      <img src="../../img/advent-bauble.jpg" alt="">
+      <img src="../../img/advent-sprig.jpg" alt="">
+      <img class="candy" src="../../img/advent-candy.jpg" alt="">
+    </div>
+    <div class="window">
+      <img class="chest" src="../../img/advent-chest-gold.jpg" alt="">
+      <span class="date">14</span>
+      <span class="seq">14</span>
+    </div>
+    <p class="kicker">января</p>
+    <div class="copy">
+      <p class="reward">180 монет, перемешать, отмена, палочка и слот</p>
+      <p class="wish">Святки на исходе. Золотой сундук в последний раз полный.</p>
+    </div>
+  </div>
+</article>
+</div>
+</body>
+</html>

@@ -1,5 +1,5 @@
 import { accountDisplayName, pullAccount } from "../auth.js?v=3";
-import { bindVisibility, placeholderAd, readLocal, writeLocal } from "./local.js";
+import { bindVisibility, placeholderAd, readLocal, writeLocal } from "./local.js?v=103";
 
 export function createStub() {
     const pauseFns = [];
