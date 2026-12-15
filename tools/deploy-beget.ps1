@@ -55,6 +55,8 @@ $relFiles = @(
     "stats/auth-config.php",
     "stats/auth-start.php",
     "stats/auth-callback.php",
+    "api/auth/vk/callback.php",
+    "api/auth/vk/.htaccess",
     "stats/auth-me.php",
     "stats/auth-save.php",
     "stats/auth-logout.php",
@@ -115,7 +117,10 @@ $dirs = @(
     "$basePath/js",
     "$basePath/js/platform",
     "$basePath/stats",
-    "$basePath/stats/data"
+    "$basePath/stats/data",
+    "$basePath/api",
+    "$basePath/api/auth",
+    "$basePath/api/auth/vk"
 )
 foreach ($dir in $dirs) {
     Ensure-FtpDir $dir

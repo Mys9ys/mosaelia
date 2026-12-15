@@ -38,7 +38,8 @@ function mosaelia_auth_provider(string $provider): ?array {
     if ($redirect === "") {
         $https = !empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off";
         $host = (string) ($_SERVER["HTTP_HOST"] ?? "mosaelia.ru");
-        $redirect = ($https ? "https" : "http") . "://" . $host . "/stats/auth-callback.php";
+        $path = $provider === "vk" ? "/api/auth/vk/callback" : "/stats/auth-callback.php";
+        $redirect = ($https ? "https" : "http") . "://" . $host . $path;
     }
     return [
         "id" => $provider,

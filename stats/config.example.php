@@ -20,7 +20,7 @@ return [
             "client_secret" => "",
             "service_token" => "",
             "group_id" => "",
-            "redirect" => "https://mosaelia.ru/stats/auth-callback.php",
+            "redirect" => "https://mosaelia.ru/api/auth/vk/callback",
         ],
         "yandex" => [
             "client_id" => "",
