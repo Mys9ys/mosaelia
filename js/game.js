@@ -2568,8 +2568,10 @@ $("auth-group")?.addEventListener("click", async () => {
         toast("Вступи в группу и вернись. Затем нажми «Проверить подписку».", 4200);
         return;
     }
-    if (btn) btn.disabled = true;
-    toast("Проверяю подписку…", 8000);
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Проверяю…";
+    }
     try {
         let token = "";
         if (platform.id === "vk") token = (await platform.userToken?.()) || "";
@@ -2599,9 +2601,15 @@ $("auth-group")?.addEventListener("click", async () => {
             toast("Подписки ещё нет. Вступи в группу и проверь снова.", 4200);
             return;
         }
-        toast("Не удалось проверить подписку");
+        const reason = data?.error === "config"
+            ? "Проверка ещё не настроена на сервере"
+            : "Не удалось проверить подписку";
+        toast(reason, 3200);
     } finally {
-        if (btn && !save.vkGroup) btn.disabled = false;
+        if (btn && !save.vkGroup) {
+            btn.disabled = false;
+            btn.textContent = "Проверить подписку";
+        }
     }
 });
 $("auth-out")?.addEventListener("click", async () => {
