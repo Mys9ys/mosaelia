@@ -2542,6 +2542,19 @@ $("shop-back").addEventListener("click", () => showScreen("menu"));
 $("leaders-btn").addEventListener("click", () => showScreen("leaders"));
 $("auth-vk")?.addEventListener("click", () => startLogin("vk"));
 $("auth-ya")?.addEventListener("click", () => startLogin("yandex"));
+function groupCheckFailText(data) {
+    if (data?.error === "config") return "Проверка ещё не настроена на сервере";
+    if (data?.error === "who") return "Сначала войди через VK";
+    const code = Number(data?.vk_code) || 0;
+    const community = data?.key === "community";
+    if (code === 203 && !community) return "На сервере всё ещё старый ключ приложения";
+    if (code === 203) return "Ключ сообщества не видит участников";
+    if (code === 5 || code === 28) return "VK не принял ключ на сервере";
+    if (code === 30) return "Профиль закрыт, проверка не прошла";
+    if (code) return `Не удалось проверить подписку (${code})`;
+    return "Не удалось проверить подписку";
+}
+
 function vkGroupId() {
     const { providers } = accountState();
     return String(providers.groupId || "241412133").replace(/\D/g, "");
@@ -2601,10 +2614,7 @@ $("auth-group")?.addEventListener("click", async () => {
             toast("Подписки ещё нет. Вступи в группу и проверь снова.", 4200);
             return;
         }
-        const reason = data?.error === "config"
-            ? "Проверка ещё не настроена на сервере"
-            : "Не удалось проверить подписку";
-        toast(reason, 3200);
+        toast(groupCheckFailText(data), 4200);
     } finally {
         if (btn && !save.vkGroup) {
             btn.disabled = false;

@@ -19,4 +19,5 @@ echo json_encode([
     "group" => $group !== null,
     "group_app" => $group !== null && $group["client_secret"] !== "",
     "group_id" => $group["group_id"] ?? "",
+    "group_key" => $group ? mosaelia_vk_key_kind($group["service_token"]) : "",
 ], JSON_UNESCAPED_UNICODE);

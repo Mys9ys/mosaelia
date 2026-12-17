@@ -115,22 +115,57 @@ function mosaelia_vk_launch_user(string $query, string $secret, string $appId): 
     return substr(preg_replace("/[^0-9]/", "", (string) ($vk["vk_user_id"] ?? "")), 0, 32);
 }
 
-function mosaelia_vk_is_member(string $groupId, string $userId, string $token): ?bool {
-    $url = "https://api.vk.com/method/groups.isMember?" . http_build_query([
+function mosaelia_vk_key_kind(string $token): string {
+    return str_starts_with($token, "vk1.") ? "community" : "app";
+}
+
+function mosaelia_vk_method(string $method, array $params): array {
+    $params["v"] = "5.199";
+    return mosaelia_http_get("https://api.vk.com/method/" . $method . "?" . http_build_query($params), []);
+}
+
+function mosaelia_vk_is_member(string $groupId, string $userId, string $token): array {
+    $json = mosaelia_vk_method("groups.isMember", [
         "group_id" => $groupId,
         "user_id" => $userId,
         "access_token" => $token,
-        "v" => "5.199",
     ]);
-    $json = mosaelia_http_get($url, []);
-    if (isset($json["error"])) {
-        return null;
+    if (!isset($json["error"])) {
+        $response = $json["response"] ?? null;
+        if (is_array($response) && array_key_exists("member", $response)) {
+            return ["member" => !empty($response["member"])];
+        }
+        if ($response !== null && !is_array($response)) {
+            return ["member" => (int) $response === 1];
+        }
     }
-    $response = $json["response"] ?? null;
-    if (is_array($response)) {
-        return !empty($response["member"]);
+    $code = (int) ($json["error"]["error_code"] ?? 0);
+    $offset = 0;
+    while ($offset < 5000) {
+        $page = mosaelia_vk_method("groups.getMembers", [
+            "group_id" => $groupId,
+            "count" => 1000,
+            "offset" => $offset,
+            "access_token" => $token,
+        ]);
+        if (isset($page["error"])) {
+            return ["member" => null, "vk_code" => (int) ($page["error"]["error_code"] ?? $code)];
+        }
+        $items = $page["response"]["items"] ?? null;
+        if (!is_array($items)) {
+            return ["member" => null, "vk_code" => $code];
+        }
+        foreach ($items as $id) {
+            if ((string) $id === $userId) {
+                return ["member" => true];
+            }
+        }
+        if (count($items) < 1000) {
+            return ["member" => false];
+        }
+        $offset += 1000;
     }
-    return (int) $response === 1;
+    return ["member" => false];
 }
 
 function mosaelia_vk_token_user(string $token): string {

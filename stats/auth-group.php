@@ -44,7 +44,7 @@ if ($vkId === "") {
     );
 }
 if ($vkId === "") {
-    echo json_encode(["ok" => 0, "error" => "vk"], JSON_UNESCAPED_UNICODE);
+    echo json_encode(["ok" => 0, "error" => "who"], JSON_UNESCAPED_UNICODE);
     exit;
 }
 if (!$fromSession) {
@@ -72,11 +72,17 @@ if ((int) $stamp->fetchColumn() > 0) {
     exit;
 }
 
-$member = mosaelia_vk_is_member($group["group_id"], $vkId, $group["service_token"]);
-if ($member === null) {
-    echo json_encode(["ok" => 0, "error" => "vk"], JSON_UNESCAPED_UNICODE);
+$check = mosaelia_vk_is_member($group["group_id"], $vkId, $group["service_token"]);
+if (($check["member"] ?? null) === null) {
+    echo json_encode([
+        "ok" => 0,
+        "error" => "vk",
+        "vk_code" => (int) ($check["vk_code"] ?? 0),
+        "key" => mosaelia_vk_key_kind($group["service_token"]),
+    ], JSON_UNESCAPED_UNICODE);
     exit;
 }
+$member = (bool) $check["member"];
 if (!$member) {
     echo json_encode(["ok" => 1, "member" => 0, "group_id" => $group["group_id"]], JSON_UNESCAPED_UNICODE);
     exit;
