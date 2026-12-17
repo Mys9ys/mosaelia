@@ -37,11 +37,7 @@ if ($vkId === "") {
     $vkId = mosaelia_vk_token_user((string) ($data["vk_token"] ?? ""));
 }
 if ($vkId === "") {
-    $vkId = mosaelia_vk_launch_user(
-        (string) ($data["vk_query"] ?? ""),
-        $group["client_secret"],
-        $group["client_id"]
-    );
+    $vkId = mosaelia_vk_launch_user_any((string) ($data["vk_query"] ?? ""));
 }
 if ($vkId === "") {
     echo json_encode(["ok" => 0, "error" => "who"], JSON_UNESCAPED_UNICODE);

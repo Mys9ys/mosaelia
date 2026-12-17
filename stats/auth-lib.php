@@ -71,6 +71,35 @@ function mosaelia_vk_group(): ?array {
     ];
 }
 
+function mosaelia_vk_launch_apps(): array {
+    $vk = mosaelia_config()["auth"]["vk"] ?? null;
+    if (!is_array($vk)) {
+        return [];
+    }
+    $apps = [];
+    foreach ([["client_id", "client_secret"], ["game_client_id", "game_client_secret"]] as [$idKey, $secretKey]) {
+        $secret = trim((string) ($vk[$secretKey] ?? ""));
+        if ($secret === "") {
+            continue;
+        }
+        $apps[] = [
+            "id" => trim((string) ($vk[$idKey] ?? "")),
+            "secret" => $secret,
+        ];
+    }
+    return $apps;
+}
+
+function mosaelia_vk_launch_user_any(string $query): string {
+    foreach (mosaelia_vk_launch_apps() as $app) {
+        $id = mosaelia_vk_launch_user($query, $app["secret"], $app["id"]);
+        if ($id !== "") {
+            return $id;
+        }
+    }
+    return "";
+}
+
 function mosaelia_vk_launch_user(string $query, string $secret, string $appId): string {
     if ($secret === "") {
         return "";
@@ -170,18 +199,38 @@ function mosaelia_vk_is_member(string $groupId, string $userId, string $token): 
 
 function mosaelia_vk_token_user(string $token): string {
     $token = trim($token);
-    if ($token === "" || strlen($token) > 400 || preg_match("/\s/", $token)) {
+    if ($token === "" || strlen($token) > 2048 || preg_match("/\s/", $token)) {
         return "";
     }
     $json = mosaelia_http_get("https://api.vk.com/method/users.get?" . http_build_query([
         "access_token" => $token,
         "v" => "5.199",
     ]), []);
-    if (isset($json["error"])) {
-        return "";
+    if (!isset($json["error"])) {
+        $id = $json["response"][0]["id"] ?? "";
+        $userId = substr(preg_replace("/[^0-9]/", "", (string) $id), 0, 32);
+        if ($userId !== "") {
+            return $userId;
+        }
     }
-    $id = $json["response"][0]["id"] ?? "";
-    return substr(preg_replace("/[^0-9]/", "", (string) $id), 0, 32);
+    $vk = mosaelia_config()["auth"]["vk"] ?? [];
+    $clientIds = array_values(array_unique(array_filter([
+        trim((string) (is_array($vk) ? ($vk["client_id"] ?? "") : "")),
+        trim((string) (is_array($vk) ? ($vk["game_client_id"] ?? "") : "")),
+        "54764345",
+    ])));
+    foreach ($clientIds as $clientId) {
+        $info = mosaelia_http_form("https://id.vk.com/oauth2/user_info", [
+            "access_token" => $token,
+            "client_id" => $clientId,
+        ]);
+        $user = is_array($info["json"]["user"] ?? null) ? $info["json"]["user"] : [];
+        $external = substr(preg_replace("/[^0-9]/", "", (string) ($user["user_id"] ?? "")), 0, 32);
+        if ($external !== "") {
+            return $external;
+        }
+    }
+    return "";
 }
 
 function mosaelia_cookie(string $name, string $value, int $ttl): void {
@@ -346,6 +395,7 @@ function mosaelia_merge_saves(?array $local, ?array $remote): array {
     foreach (["shuffles", "undos", "wands", "extraTokens"] as $key) {
         $out[$key] = max((int) ($local[$key] ?? 0), (int) ($remote[$key] ?? 0));
     }
+    $out["vkGroup"] = !empty($local["vkGroup"]) || !empty($remote["vkGroup"]);
     return $out;
 }
 

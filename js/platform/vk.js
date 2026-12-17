@@ -2,6 +2,20 @@ import { bindVisibility, loadScript, placeholderAd, readLocal, withTimeout, writ
 
 const STORAGE_KEY = "mosaelia";
 const SDK_SRC = new URL("../vendor/vk-bridge.min.js", import.meta.url).href;
+const VK_GAME_APP_ID = 54764345;
+
+function vkPageQuery() {
+    const search = location.search || "";
+    if (/[?&]vk_/.test(search)) return search;
+    const raw = String(location.hash || "").replace(/^#/, "");
+    if (/vk_/.test(raw)) return raw.startsWith("?") ? raw : `?${raw}`;
+    return search;
+}
+
+function vkAppId() {
+    const params = new URLSearchParams(vkPageQuery().replace(/^\?/, ""));
+    return Number(params.get("vk_app_id") || VK_GAME_APP_ID) || VK_GAME_APP_ID;
+}
 
 export function createVk() {
     let bridge = null;
@@ -178,14 +192,35 @@ export function createVk() {
                 return false;
             }
         },
+        async launchQuery() {
+            const fromPage = vkPageQuery();
+            if (!bridge) return fromPage;
+            try {
+                const data = await withTimeout(
+                    bridge.send("VKWebAppGetLaunchParams"),
+                    4000,
+                    "VKWebAppGetLaunchParams"
+                );
+                const params = new URLSearchParams();
+                if (data && typeof data === "object") {
+                    for (const [key, value] of Object.entries(data)) {
+                        if (key === "sign" || String(key).startsWith("vk_")) params.set(key, String(value ?? ""));
+                    }
+                }
+                const query = params.toString();
+                return query ? `?${query}` : fromPage;
+            } catch {
+                return fromPage;
+            }
+        },
         async userToken() {
             if (!bridge) return "";
-            const appId = Number(new URLSearchParams(location.search).get("vk_app_id") || 0);
+            const appId = vkAppId();
             if (!appId) return "";
             try {
                 const res = await withTimeout(
                     bridge.send("VKWebAppGetAuthToken", { app_id: appId, scope: "" }),
-                    8000,
+                    12000,
                     "VKWebAppGetAuthToken"
                 );
                 return String(res?.access_token || "");

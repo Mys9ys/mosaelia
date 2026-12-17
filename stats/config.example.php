@@ -22,6 +22,10 @@ return [
             "client_secret" => "",
             "service_token" => "",
             "group_id" => "",
+            // Игра внутри VK (приложение 54764345). Защищённый ключ этой игры,
+            // чтобы награда за группу узнала тот же профиль и не выдалась второй раз.
+            "game_client_id" => "54764345",
+            "game_client_secret" => "",
             "redirect" => "https://mosaelia.ru/api/auth/vk/callback",
         ],
         "yandex" => [

@@ -107,7 +107,8 @@ function mergeSaves(local, remote) {
         undos: Math.max(Number(local.undos) || 0, Number(remote.undos) || 0),
         wands: Math.max(Number(local.wands) || 0, Number(remote.wands) || 0),
         extraTokens: Math.max(Number(local.extraTokens) || 0, Number(remote.extraTokens) || 0),
-        advent: mergeAdvent(local.advent, remote.advent)
+        advent: mergeAdvent(local.advent, remote.advent),
+        vkGroup: Boolean(local.vkGroup || remote.vkGroup)
     };
 }
 
@@ -183,7 +184,7 @@ export async function claimVkGroup(extra = {}) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 id: guestId(),
-                vk_query: location.search || "",
+                vk_query: String(extra.query || location.search || ""),
                 vk_token: String(extra.token || "")
             }),
             signal: ctrl ? ctrl.signal : undefined

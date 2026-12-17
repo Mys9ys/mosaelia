@@ -24,12 +24,12 @@ export async function createPlatform() {
         return platform;
     }
     if (id === "vk") {
-        const { createVk } = await import("./vk.js?v=105");
+        const { createVk } = await import("./vk.js?v=106");
         const platform = createVk();
         await platform.init();
         return platform;
     }
-    const { createStub } = await import("./stub.js?v=105");
+    const { createStub } = await import("./stub.js?v=106");
     const platform = createStub();
     await platform.init();
     return platform;

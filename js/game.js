@@ -21,8 +21,8 @@ import {
     adventRewardText,
     visibleAdvents
 } from "./advent.js?v=4";
-import { createPlatform } from "./platform/index.js?v=105";
-import { accountState, authAllowed, claimVkGroup, loadAuthProviders, logoutAccount, queueAccountSave, startLogin } from "./auth.js?v=105";
+import { createPlatform } from "./platform/index.js?v=106";
+import { accountState, authAllowed, claimVkGroup, loadAuthProviders, logoutAccount, queueAccountSave, startLogin } from "./auth.js?v=106";
 import { fetchLeaders, fetchRanks, fetchShopStats, guestId, track } from "./stats.js?v=103";
 
 const LEVELS = CAMPAIGN.concat(HW_LEVELS);
@@ -2544,7 +2544,7 @@ $("auth-vk")?.addEventListener("click", () => startLogin("vk"));
 $("auth-ya")?.addEventListener("click", () => startLogin("yandex"));
 function groupCheckFailText(data) {
     if (data?.error === "config") return "Проверка ещё не настроена на сервере";
-    if (data?.error === "who") return "Сначала войди через VK";
+    if (data?.error === "who") return "Не удалось узнать аккаунт VK";
     const code = Number(data?.vk_code) || 0;
     const community = data?.key === "community";
     if (code === 203 && !community) return "На сервере всё ещё старый ключ приложения";
@@ -2587,10 +2587,14 @@ $("auth-group")?.addEventListener("click", async () => {
     }
     try {
         let token = "";
-        if (platform.id === "vk") token = (await platform.userToken?.()) || "";
+        let vkQuery = "";
+        if (platform.id === "vk") {
+            token = (await platform.userToken?.()) || "";
+            vkQuery = (await platform.launchQuery?.()) || "";
+        }
         let data = null;
         try {
-            data = await claimVkGroup({ token });
+            data = await claimVkGroup({ token, query: vkQuery });
         } catch {
             data = null;
         }
