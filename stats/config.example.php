@@ -14,6 +14,8 @@ return [
     // VK ID: https://id.vk.com  Яндекс OAuth: https://oauth.yandex.ru
     // redirect в кабинете приложения должен совпасть с полем redirect.
     // group_id и service_token включают «100 монет за группу». client_secret — защищённый ключ VK.
+    // service_token — ключ сообщества (Управление → Дополнительно → Работа с API), не сервисный ключ приложения:
+    // ключ приложения VK не пускает к списку участников.
     "auth" => [
         "vk" => [
             "client_id" => "",
